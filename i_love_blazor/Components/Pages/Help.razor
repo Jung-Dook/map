@@ -1,0 +1,24 @@
+﻿@page "/bad"
+@rendermode InteractiveServer
+<PageTitle>i hate everything</PageTitle>
+<h3>meow</h3>
+
+<button class="btn-primary" @onclick="help">
+    DONT CLICK ME PLEASE
+</button>
+
+<div>
+    <p role="status">
+       @_skibid
+    </p>
+</div>
+
+@code {
+    
+    private String _skibid = "OH MY GOD ";
+
+    private void help()
+    {
+        _skibid += "OH MY GOD ";
+    }
+}
