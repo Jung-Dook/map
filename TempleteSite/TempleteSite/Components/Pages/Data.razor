@@ -19,21 +19,13 @@ else
         <thead>
         <tr>
             <th>Date</th>
-            <th aria-label="Temperature in Celsius">Temp. (C)</th>
-            <th aria-label="Temperature in Farenheit">Temp. (F)</th>
-            <th>Summary</th>
+            <th aria-label="Temperature in Celsius">Criticality</th>
+            <th aria-label="Temperature in Farenheit">Device Subnet</th>
+            <th>CSV</th>
         </tr>
         </thead>
         <tbody>
-        @foreach (var forecast in forecasts)
-        {
-            <tr>
-                <td>@forecast.Date.ToShortDateString()</td>
-                <td>@forecast.TemperatureC</td>
-                <td>@forecast.TemperatureF</td>
-                <td>@forecast.Summary</td>
-            </tr>
-        }
+        
         </tbody>
     </table>
 }
