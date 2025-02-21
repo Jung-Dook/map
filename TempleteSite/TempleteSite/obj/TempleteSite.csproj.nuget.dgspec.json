@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Dookie\\Documents\\SWE 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {}
+    "C:\\Users\\jkuns\\IdeaProjects\\SWEN 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Dookie\\Documents\\SWE 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {
+    "C:\\Users\\jkuns\\IdeaProjects\\SWEN 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Dookie\\Documents\\SWE 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
+        "projectUniqueName": "C:\\Users\\jkuns\\IdeaProjects\\SWEN 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
         "projectName": "TempleteSite",
-        "projectPath": "C:\\Users\\Dookie\\Documents\\SWE 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
-        "packagesPath": "C:\\Users\\Dookie\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Dookie\\Documents\\SWE 415\\map\\TempleteSite\\TempleteSite\\obj\\",
+        "projectPath": "C:\\Users\\jkuns\\IdeaProjects\\SWEN 415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
+        "packagesPath": "C:\\Users\\jkuns\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\jkuns\\IdeaProjects\\SWEN 415\\map\\TempleteSite\\TempleteSite\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Dookie\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\jkuns\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
