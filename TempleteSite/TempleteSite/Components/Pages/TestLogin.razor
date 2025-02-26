@@ -1,0 +1,19 @@
+﻿@page "/Test"
+@using TempleteSite.Services
+@inject NessusService NessusService
+@inject ILogger<TestLogin> Logger
+@rendermode InteractiveServer
+
+<button @onclick="TestConnection">Test Connection</button>
+<p>@statusMessage</p>
+
+@code {
+    private string statusMessage = string.Empty;
+
+    private async Task TestConnection()
+    {
+        bool connect = await NessusService.TestConnectionAsync();
+        statusMessage = connect ? "Connected to Nessus API!" : "Failed to connect.";
+        Logger.LogInformation(statusMessage);
+    }
+}
