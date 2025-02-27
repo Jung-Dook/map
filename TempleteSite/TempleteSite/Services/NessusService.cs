@@ -11,8 +11,8 @@ public class NessusService
 {
     private readonly HttpClient _httpClient;
     //FRIGGIN LEAVE THIS OUT BRO OMG
-    private readonly string _accessKey = "put in ur own keys";
-    private readonly string _secretKey = "put in ur own keys";
+    private readonly string _accessKey = "re-enter";
+    private readonly string _secretKey = "re-enter";
 
     public NessusService(HttpClient httpClient)
     {
@@ -24,7 +24,7 @@ public class NessusService
     {
         try
         {
-            var response = await _httpClient.GetAsync("login");
+            var response = await _httpClient.GetAsync("scans");
             // Check for success status code (200-299 range)
             return response.IsSuccessStatusCode;
         }

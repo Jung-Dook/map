@@ -1,10 +1,17 @@
 using TempleteSite.Components;
+using TempleteSite.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddHttpClient<NessusService>(client =>
+{
+    client.BaseAddress = new Uri("https://transcribe.ship.edu:8834/");
+});
+
 
 var app = builder.Build();
 
