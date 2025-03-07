@@ -1,4 +1,6 @@
-﻿import os
+﻿import json
+import os
+import re
 import sqlite3
 from datetime import datetime, timedelta
 import requests
@@ -33,18 +35,33 @@ else:
     
 scan_grab_url = f"https://transcribe.ship.edu:8834/scans?folder_id={folder_id}"
 #DO NOT LEAVE HERE, IMPLEMENT GRABBING SCAN IDS WITHIN WEEKLY SCANS FOLDER
-scan_ids = list()
 folder_output = requests.get(scan_grab_url, headers=headers, verify=False)
-print(folder_output.json())
+#print(folder_output.json())
 folder_output_json = folder_output.json()
-scan_ids = list()
+scan_info = dict()
+email_dict = {
+    '.128' : "mfcubb@sufoundation.org",
+    '.36' : "tcboyum@ship.edu",
+    '.64' : "mfluther@ship.edu",
+    '.28' : "cwkegerreis@ship.edu",
+    '.32' : "whp@ship.edu",
+    'KLN' : "whp@ship.edu",
+    'vpn1 and firewall' : "whp@ship.edu"
+}
+severdict = {
+    '1' : "Low",
+    '2' : "Medium",
+    '3' : "High",
+    '4' : "Critical",
+    'unknown' : "unknown"
+}
 if 'scans' in folder_output_json:
     for scan in folder_output_json['scans']:
-        scan_ids.append(scan['id'])  
-    print(f"Scan IDs in 'Weekly Scans': {scan_ids}")
-else:
-    print("No scans found in 'Weekly Scans' folder.")
-for scan_id in scan_ids:
+        scan_info.update({scan['id']: scan['name']})  
+    #print(f"Scan IDs in 'Weekly Scans': {scan_info}")
+# else:
+#     print("mmmmmm")
+for scan_id in scan_info:
     scan_results_url = f"https://transcribe.ship.edu:8834/scans/{scan_id}"
     scan_results = requests.get(scan_results_url, headers=headers, verify=False)
 
@@ -52,28 +69,29 @@ for scan_id in scan_ids:
         scan_data = scan_results.json()
         vulnerabilities = scan_data.get("vulnerabilities", [])
         for vuln in vulnerabilities:
+            print(json.dumps(vuln, indent=4))
             cve = vuln.get("cve", "no_cve")
-            cvss = str(vuln.get("cvss3_base_score", vuln.get("cvss_base_score", "no_desc")))
-            severity = str(vuln.get("severity", "Unknown"))
+            cvss = str(vuln.get("score", "no score found"))
+            severity = severdict.get(str(vuln.get("severity", "unknown")))
             description = vuln.get("plugin_name", "No Description Available")
         for host in scan_data.get("hosts", []):
             formatted_vulns.append({
-                "CVE": cve,
+                "CVE": re.findall(r"CVE-\d{4}-\d+", description) or "Could Not Find",
                 "Host": host.get("hostname", host.get("ip", "Unknown")),
                 "CVSS": cvss,
                 "Severity": severity,
-                "Subnet": "Unknown",  # Nessus doesn't provide this directly
-                "OwnerEmail": "Unknown",  # Need to determine separately
+                "Subnet": scan_info.get(scan_id),  
+                "OwnerEmail": email_dict.get(scan_info.get(scan_id)),  
                 "Description": description,
-                "Shelved": 0,  # Default to not shelved (False)
+                "Shelved": "False",  
                 "Deadline": (datetime.utcnow() + timedelta(days=30)).isoformat()
             })
-            if formatted_vulns:
-                print(formatted_vulns)
+            # if formatted_vulns:
+            #     print(formatted_vulns)
     else:
         print(f"Failed to fetch scan {scan_id}: {scan_results.status_code}")
 
-conn = sqlite3.connect("test.db")
+conn = sqlite3.connect("vuln_data.db")
 cursor = conn.cursor()
 
 for vuln in formatted_vulns:
