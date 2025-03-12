@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\cutes\\RiderProjects\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {}
+    "C:\\Users\\jkuns\\IdeaProjects\\SWEN415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {}
   },
   "projects": {
-    "C:\\Users\\cutes\\RiderProjects\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {
+    "C:\\Users\\jkuns\\IdeaProjects\\SWEN415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\cutes\\RiderProjects\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
+        "projectUniqueName": "C:\\Users\\jkuns\\IdeaProjects\\SWEN415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
         "projectName": "TempleteSite",
-        "projectPath": "C:\\Users\\cutes\\RiderProjects\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
-        "packagesPath": "C:\\Users\\cutes\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\cutes\\RiderProjects\\map\\TempleteSite\\TempleteSite\\obj\\",
+        "projectPath": "C:\\Users\\jkuns\\IdeaProjects\\SWEN415\\map\\TempleteSite\\TempleteSite\\TempleteSite.csproj",
+        "packagesPath": "C:\\Users\\jkuns\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\jkuns\\IdeaProjects\\SWEN415\\map\\TempleteSite\\TempleteSite\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\cutes\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\jkuns\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
@@ -43,6 +43,12 @@
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
+          "dependencies": {
+            "System.Data.SQLite": {
+              "target": "Package",
+              "version": "[1.0.119, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",

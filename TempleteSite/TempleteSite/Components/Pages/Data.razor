@@ -1,5 +1,9 @@
 ﻿@page "/data"
-@attribute [StreamRendering]
+@using System.Data
+@using TempleteSite.Services
+@inject SQLiteConnector SQLiteConnector
+@inject ILogger<Data> Logger
+@rendermode InteractiveServer
 
 <PageTitle>Data</PageTitle>
 
@@ -36,3 +40,42 @@
     }
     </tbody>
 </table>
+
+<button class="btn btn-primary" @onclick="TestConnection">Test Connection to SQLite DB</button>
+<p>@statusMessage</p>
+
+@((MarkupString)(ConvertDataTableToHTML()))
+
+@code {
+    private string statusMessage = string.Empty;
+
+    private async Task TestConnection()
+    {
+        bool connect = await SQLiteConnector.TestConnectionAsync();
+        statusMessage = connect ? "Connected to SQLite!" : "Failed to connect.";
+        Logger.LogInformation(statusMessage);
+    }
+
+    private string ConvertDataTableToHTML()
+    {
+        DataTable dt = SQLiteConnector.GatherData();
+        string html = "<table class=\"table\">";
+        //add header row
+        html += "<tr>";
+        for(int i=0;i<dt.Columns.Count;i++)
+            html+="<th>"+dt.Columns[i].ColumnName+"</th>";
+        html += "</tr>";
+        html += "<tbody>";
+        //add rows
+        for (int i = 0; i < dt.Rows.Count; i++)
+        {
+            html += "<tr>";
+            for (int j = 0; j< dt.Columns.Count; j++)
+                html += "<td>" + dt.Rows[i][j].ToString() + "</td>";
+            html += "</tr>";
+        }
+        html += "</tbody>";
+        html += "</table>";
+        return html;
+    }
+}
