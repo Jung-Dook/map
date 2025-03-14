@@ -9,37 +9,7 @@
 
 <h1>Data</h1>
 
-@{ var cveData = new [,]
-   {
-       { "2/21/2025 10:39:00", "4.0", "0.0.0.0", "CVE-2025-01" },
-       { "1/6/2023 8:21:07", "7.0", "1.1.1.1", "CVE-2023-32" }
-   }; 
-}
-
 <p>Placeholder for holding reports.</p>
-
-
-<table class="table">
-    <thead>
-    <tr>
-        <th>Date</th>
-        <th aria-label="">Criticality</th>
-        <th aria-label="">Device Subnet</th>
-        <th>CVE</th>
-    </tr>
-    </thead>
-    <tbody>
-    @for (int i = 0; i < 2; i++)
-    {
-        <tr>
-            @for (int k = 0;  k< 4; k++)
-            {
-                <td>@cveData[i, k]</td>
-            }
-        </tr>
-    }
-    </tbody>
-</table>
 
 <button class="btn btn-primary" @onclick="TestConnection">Test Connection to SQLite DB</button>
 <p>@statusMessage</p>
