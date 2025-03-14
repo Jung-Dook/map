@@ -9,7 +9,7 @@ using Models;
 public class SQLiteConnector
 {
     private static readonly string _connectionString =
-        "Data Source=/map/TempleteSite/TempleteSite/Scripts/vuln_data.db;Version=3;";
+        "Data Source=" + Directory.GetCurrentDirectory() + "\\Scripts\\vuln_data.db;Version=3;";
 
     private readonly SQLiteConnection _connection;
     
