@@ -6,14 +6,17 @@ cursor = conn.cursor()
 
 # Create a table
 cursor.execute("""
-    ALTER TABLE Vulnerability
-    ADD Host varchar(50);
+    CREATE TABLE IF NOT EXISTS User(
+        username varchar(20) PRIMARY KEY,
+        password varchar(70)
+    );
 """)
 
+# AFTER RUNNING FIRST ONE, RUN THIS
 # cursor.execute("""
-#     INSERT INTO Vulnerability (
-#     CVE, CVSS_Score, Subnet, OwnerEmail, Shelved, Description, Severity, Deadline)
-#     VALUES ("Joe", 4.2, "Boug Bim", "josephmeowsman@army.mil", 0, "uhhhhhhhhhhh", "Critcal", "LOL NAH")""")
+#     INSERT INTO User (username, password)
+#     VALUES ("authenticated_user", "bf333b77c3ef845b3efedaab3bc7a4b8687b529dfdbc76502708a2090e87e966");
+# """)
 
 # Commit changes and close the connection
 conn.commit()
