@@ -2,8 +2,13 @@
 
 public class LoginService
 {
-    private void GetCredentials()
+    private string username = "";
+    private string password = "";
+    private void GetCredentials(string username, string password)
     {
+        this.username = username;
+        this.password = password;
         
     }
+    
 }
