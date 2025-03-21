@@ -1,21 +1,41 @@
 ﻿@page "/"
+@using System.Reflection.Metadata
+@using TempleteSite.Services
+@inject SQLiteConnector SqLiteConnector
+@inject LoginService LoginService
 @rendermode InteractiveServer
 
-
 <PageTitle>Home</PageTitle>
+<!DOCTYPE html>
 <form runat="server">
     <label>Username: </label>
-    <input type="text" id="usernameValue" name="usernameValue"/><br>
+    <input type="text" id="usernameValue" name="usernameValue" @bind="Username"/><br>
     <br>
     <label>Password: </label>
-    <input type="text" id="passwordValue" name="passwordValue"/><br>
-    <input type="button" id="submit" name="submit" value="Submit" />
+    <input type="text" id="passwordValue" name="passwordValue" @bind="Password"/><br>
+    <button  @onsubmit="AssignCredentials">Submit</button>
 </form>
 
-@code
-{
+@code{
+
+    private static string Username { get; set; } = "";
+    private static string Password { get; set; } = "";
+    
     private void AssignCredentials()
     {
-        string username = Form
+        if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
+        {
+            LoginService loginService = new LoginService();
+            loginService.ValidateCredentials(Username, Password);
+            Console.Write("Success");
+        }
+        else
+        {
+            Console.Write("Problem.");
+        }
     }
+
 }
+
+
+

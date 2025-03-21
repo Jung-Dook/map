@@ -60,4 +60,28 @@ public class SQLiteConnector
         }
         return result;
     }
+    
+    public bool GatherCredentials(string username, string password)
+    {
+        DataTable result = new DataTable("User");
+        try
+        {
+            string query = "SELECT * FROM User WHERE Username=@username AND Password=@password";
+            SQLiteCommand command = new SQLiteCommand(query, _connection);
+            SQLiteDataAdapter _adapter = new SQLiteDataAdapter(command);
+            _connection.Open();
+            Console.WriteLine("Connected to SQLite!");
+            _adapter.Fill(result);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+            return false;
+        }
+        finally
+        {
+            _connection.Close();
+        }
+        return true;
+    }
 }
