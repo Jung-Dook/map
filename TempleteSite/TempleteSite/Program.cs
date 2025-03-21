@@ -11,7 +11,7 @@ builder.Services.AddHttpClient<NessusService>(client =>
 {
     client.BaseAddress = new Uri("https://transcribe.ship.edu:8834/");
 });
-
+builder.Services.AddScoped<LoginService>();
 builder.Services.AddSingleton<SQLiteConnector>();
 
 var app = builder.Build();

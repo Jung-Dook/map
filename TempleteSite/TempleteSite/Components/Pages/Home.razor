@@ -23,15 +23,15 @@
     
     private void AssignCredentials()
     {
-        if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
+        LoginService loginService = new LoginService();
+        bool validate = loginService.ValidateCredentials(Username, Password);
+        if (validate)
         {
-            LoginService loginService = new LoginService();
-            loginService.ValidateCredentials(Username, Password);
             Console.Write("Success");
         }
         else
         {
-            Console.Write("Problem.");
+            Console.Write("Failed");
         }
     }
 
