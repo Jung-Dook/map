@@ -27,7 +27,7 @@ public class LoginService
     {
         SQLiteConnector connector = new SQLiteConnector();
         string hashedPss = HashPassword(password);
-        bool validCredentials = connector.GatherCredentials(username, password);
+        bool validCredentials = connector.GatherCredentials(username, hashedPss);
         return validCredentials;
     }
     

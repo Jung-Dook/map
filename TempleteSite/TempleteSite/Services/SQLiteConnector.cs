@@ -66,7 +66,7 @@ public class SQLiteConnector
         DataTable result = new DataTable("User");
         try
         {
-            string query = "SELECT * FROM User WHERE Username=@username AND Password=@password";
+            string query = "SELECT * FROM User WHERE Username= '" + username +"' AND Password= '"+ password + "'";
             SQLiteCommand command = new SQLiteCommand(query, _connection);
             SQLiteDataAdapter _adapter = new SQLiteDataAdapter(command);
             _connection.Open();
