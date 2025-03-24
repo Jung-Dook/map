@@ -1,9 +1,11 @@
 ﻿@page "/data"
 @using System.Data
+@using Microsoft.AspNetCore.Authorization
 @using TempleteSite.Services
 @inject SQLiteConnector SQLiteConnector
 @inject ILogger<Data> Logger
 @rendermode InteractiveServer
+@attribute [Authorize("User")]
 
 <PageTitle>Data</PageTitle>
 

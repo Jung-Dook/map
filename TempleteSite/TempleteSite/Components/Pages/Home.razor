@@ -1,8 +1,13 @@
 ﻿@page "/"
 @using System.Reflection.Metadata
+@using System.Security.Claims
 @using TempleteSite.Services
 @inject SQLiteConnector SqLiteConnector
 @inject LoginService LoginService
+@inject NavigationManager NavigationManager
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
 @rendermode InteractiveServer
 
 <PageTitle>Home</PageTitle>
@@ -13,21 +18,32 @@
     <br>
     <label>Password: </label>
     <input type="text" id="passwordValue" name="passwordValue" @bind="Password"/><br>
-    <button  @onclick="AssignCredentials">Submit</button>
+    <button  @onclick="AuthorizeUser">Submit</button>
 </form>
 
 @code{
 
+    [CascadingParameter] public HttpContext? HttpContext { get; set; }
+
     private static string Username { get; set; } = "";
     private static string Password { get; set; } = "";
-    
-    private void AssignCredentials()
+
+    public async Task AuthorizeUser()
     {
+        
         LoginService loginService = new LoginService();
         bool validate = loginService.ValidateCredentials(Username, Password);
         if (validate)
         {
             Console.Write("Success");
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Role, "User")
+            };
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+            await HttpContext.SignInAsync(principal);
+            NavigationManager.NavigateTo("/data");
         }
         else
         {

@@ -63,15 +63,22 @@ public class SQLiteConnector
     
     public bool GatherCredentials(string username, string password)
     {
-        DataTable result = new DataTable("User");
         try
         {
-            string query = "SELECT * FROM User WHERE Username= '" + username +"' AND Password= '"+ password + "'";
-            SQLiteCommand command = new SQLiteCommand(query, _connection);
-            SQLiteDataAdapter _adapter = new SQLiteDataAdapter(command);
+            string query = "SELECT Password FROM User WHERE Username= '" + username +"'";
             _connection.Open();
+            SQLiteCommand command = new SQLiteCommand(query, _connection);
+            SQLiteDataReader _reader = command.ExecuteReader();
+            if (_reader.Read())
+            {
+                if (_reader["Password"].ToString().Equals(password))
+                {
+                    _connection.Close();
+                    return true;
+                }
+            }
             Console.WriteLine("Connected to SQLite!");
-            _adapter.Fill(result);
+            
         }
         catch (Exception ex)
         {
@@ -82,6 +89,6 @@ public class SQLiteConnector
         {
             _connection.Close();
         }
-        return true;
+        return false;
     }
 }
