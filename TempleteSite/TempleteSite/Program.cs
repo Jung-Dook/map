@@ -1,3 +1,4 @@
+using TemplateSite.Services;
 using TempleteSite.Components;
 using TempleteSite.Services;
 
@@ -11,8 +12,10 @@ builder.Services.AddHttpClient<NessusService>(client =>
 {
     client.BaseAddress = new Uri("https://transcribe.ship.edu:8834/");
 });
+
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddSingleton<SQLiteConnector>();
+builder.Services.AddSingleton<LoggedInChecker>();
 
 var app = builder.Build();
 
@@ -28,7 +31,6 @@ app.UseHttpsRedirection();
 
 
 app.UseAntiforgery();
-
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

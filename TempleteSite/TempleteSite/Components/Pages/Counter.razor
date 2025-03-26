@@ -1,7 +1,9 @@
 ﻿@page "/counter"
 @using Microsoft.AspNetCore.Authorization
+@using TemplateSite.Services
 @rendermode InteractiveServer
-@attribute [Authorize("User")]
+@inject NavigationManager Navigation
+@inject LoggedInChecker LoggedInChecker
 
 <PageTitle>Counter</PageTitle>
 
@@ -19,4 +21,12 @@
         currentCount++;
     }
 
+    
+    protected override void OnInitialized()
+    {
+        if (LoggedInChecker.GetLoggedIn())
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+    }
 }

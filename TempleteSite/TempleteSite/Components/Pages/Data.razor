@@ -1,11 +1,14 @@
 ﻿@page "/data"
 @using System.Data
-@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Mvc
+@using TemplateSite.Services
 @using TempleteSite.Services
 @inject SQLiteConnector SQLiteConnector
 @inject ILogger<Data> Logger
+@inject NavigationManager Navigation
+@inject LoggedInChecker LoggedInChecker
 @rendermode InteractiveServer
-@attribute [Authorize("User")]
+
 
 <PageTitle>Data</PageTitle>
 
@@ -19,6 +22,7 @@
 @((MarkupString)(ConvertDataTableToHTML()))
 
 @code {
+    
     private string statusMessage = string.Empty;
 
     private async Task TestConnection()
@@ -49,5 +53,14 @@
         html += "</tbody>";
         html += "</table>";
         return html;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(1);  
+        if (LoggedInChecker.GetLoggedIn())
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
     }
 }

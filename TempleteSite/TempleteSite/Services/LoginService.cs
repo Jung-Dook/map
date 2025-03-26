@@ -30,5 +30,4 @@ public class LoginService
         bool validCredentials = connector.GatherCredentials(username, hashedPss);
         return validCredentials;
     }
-    
 }
