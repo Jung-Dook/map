@@ -1,6 +1,6 @@
 import os
 
-import requests
+from datetime import datetime, timedelta
 from shodan import Shodan
 from dotenv import load_dotenv
 
@@ -16,18 +16,22 @@ good_data = list()
 for thing in data:
     if thing.get("vulns"):
         good_data.append(thing)
-        print(thing)
-    else:
-        print("hell nah fr")
-all_cves = list()
-for thing in good_data:
-    all_cves.append(thing.get("vulns"))
-    print(thing.get("vulns"))
 
-print("meow")
+formatted_vulns = list()
+for dictionary in good_data:
+    for vuln in dictionary.get("vulns").keys():
+        current_vuln = dictionary.get("vulns").get(vuln)
+        formatted_vulns.append({
+            "CVE": vuln,
+            "Host": dictionary.get("ip_str"),
+            "CVSS": current_vuln.get("cvss"),
+            "Severity": "Not Yet",
+            "Subnet": "Unknown",
+            "OwnerEmail": "Not Yet",
+            "Description": current_vuln.get("summary"),
+            "Shelved": "False",
+            "Deadline": (datetime.utcnow() + timedelta(days=30)).isoformat()
+        })
 
-# url = f"https://api.shodan.io/shodan/host/search?key={key}&query='org:\'Shippensburg University\''"
-# 
-# response = requests.get(url)
-# 
-# print(response.json())
+for formatted_vuln in formatted_vulns:
+    print(formatted_vuln)
