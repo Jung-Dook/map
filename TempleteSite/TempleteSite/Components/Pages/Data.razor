@@ -9,9 +9,9 @@
 @inject LoggedInChecker LoggedInChecker
 @rendermode InteractiveServer
 
-
 <PageTitle>Data</PageTitle>
-
+<!DOCTYPE html>
+<body onload="OnLoad()">
 <h1>Data</h1>
 
 <p>Placeholder for holding reports.</p>
@@ -20,7 +20,7 @@
 <p>@statusMessage</p>
 
 @((MarkupString)(ConvertDataTableToHTML()))
-
+</body>
 @code {
     
     private string statusMessage = string.Empty;
@@ -55,9 +55,8 @@
         return html;
     }
 
-    protected override async Task OnInitializedAsync()
+    protected void OnLoad()
     {
-        await Task.Delay(1);  
         if (LoggedInChecker.GetLoggedIn())
         {
             Navigation.NavigateTo("/", forceLoad: true);
