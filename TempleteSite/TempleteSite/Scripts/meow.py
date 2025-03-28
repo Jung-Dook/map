@@ -16,7 +16,7 @@ cursor.execute("""
     Description TEXT,
     Severity varchar(10),
     Deadline varchar(10),
-    PRIMARY KEY (CVE, Host)
+    PRIMARY KEY (Description, Host)
 );
 """)
 
