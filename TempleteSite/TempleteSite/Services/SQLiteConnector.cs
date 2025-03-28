@@ -60,4 +60,35 @@ public class SQLiteConnector
         }
         return result;
     }
+    
+    public bool GatherCredentials(string username, string password)
+    {
+        try
+        {
+            string query = "SELECT Password FROM User WHERE Username= '" + username +"'";
+            _connection.Open();
+            SQLiteCommand command = new SQLiteCommand(query, _connection);
+            SQLiteDataReader _reader = command.ExecuteReader();
+            if (_reader.Read())
+            {
+                if (_reader["Password"].ToString().Equals(password))
+                {
+                    _connection.Close();
+                    return true;
+                }
+            }
+            Console.WriteLine("Connected to SQLite!");
+            
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+            return false;
+        }
+        finally
+        {
+            _connection.Close();
+        }
+        return false;
+    }
 }

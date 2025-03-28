@@ -1,5 +1,9 @@
 ﻿@page "/counter"
+@using Microsoft.AspNetCore.Authorization
+@using TemplateSite.Services
 @rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject LoggedInChecker LoggedInChecker
 
 <PageTitle>Counter</PageTitle>
 
@@ -8,7 +12,6 @@
 <p role="status">Current count: @currentCount</p>
 
 <button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
-
 @code {
     private int currentCount = 0;
 
@@ -17,4 +20,13 @@
         currentCount++;
     }
 
+    
+    protected override void OnInitialized()
+    {
+        // Redirect if the user is NOT logged in
+        if (!LoggedInChecker.GetLoggedIn())
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+    }
 }

@@ -1,7 +1,47 @@
 ﻿@page "/"
 
+@using Microsoft.AspNetCore.Mvc
+@using TemplateSite.Services
+@using TempleteSite.Services
+@inject SQLiteConnector SqLiteConnector
+@inject LoginService LoginService
+@inject LoggedInChecker LoggedInChecker
+
+@rendermode InteractiveServer
+
+
 <PageTitle>Home</PageTitle>
+<!DOCTYPE html>
+<form runat="server">
+    <label>Username: </label>
+    <input type="text" id="usernameValue" name="usernameValue" @bind="Username"/><br>
+    <br>
+    <label>Password: </label>
+    <input type="text" id="passwordValue" name="passwordValue" @bind="Password"/><br>
+    <button  @onclick="AuthorizeUser">Submit</button>
+</form>
 
-<h1>Hello, world!</h1>
+@code{
+    
+    private static string Username { get; set; } = "";
+    private static string Password { get; set; } = "";
 
-EVERYONE REMEMBER TO RE ENTER THE FREAKING KEYS
+    public async Task AuthorizeUser()
+    {
+        LoginService loginService = new LoginService();
+
+        bool validate = loginService.ValidateCredentials(Username, Password);
+        if (validate)
+        {
+            Console.Write("Success");
+            LoggedInChecker.SetLoggedIn();
+        }
+        else
+        {
+            Console.Write("Failed");
+        }
+    }
+}
+
+
+
