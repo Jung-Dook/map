@@ -10,8 +10,7 @@
 @rendermode InteractiveServer
 
 <PageTitle>Data</PageTitle>
-<!DOCTYPE html>
-<body onload="OnLoad()">
+
 <h1>Data</h1>
 
 <p>Placeholder for holding reports.</p>
@@ -20,7 +19,6 @@
 <p>@statusMessage</p>
 
 @((MarkupString)(ConvertDataTableToHTML()))
-</body>
 @code {
     
     private string statusMessage = string.Empty;
@@ -55,9 +53,10 @@
         return html;
     }
 
-    protected void OnLoad()
+    protected override void OnInitialized()
     {
-        if (LoggedInChecker.GetLoggedIn())
+        // Redirect if the user is NOT logged in
+        if (!LoggedInChecker.GetLoggedIn())
         {
             Navigation.NavigateTo("/", forceLoad: true);
         }
