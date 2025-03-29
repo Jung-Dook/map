@@ -6,20 +6,21 @@ cursor = conn.cursor()
 
 # Create a table
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS User(
-        username varchar(20) PRIMARY KEY,
-        password varchar(70)
-    );
+    CREATE TABLE IF NOT EXISTS Vulnerability (
+    CVE varchar(15),
+    Host TEXT,
+    CVSS_Score double,
+    Subnet varchar(15),
+    OwnerEmail varchar(30),
+    Shelved integer,
+    Description TEXT,
+    Severity varchar(10),
+    Deadline varchar(10),
+    PRIMARY KEY (Description, Host)
+);
 """)
 
-# AFTER RUNNING FIRST ONE, RUN THIS
-# cursor.execute("""
-#     INSERT INTO User (username, password)
-#     VALUES ("authenticated_user", "bf333b77c3ef845b3efedaab3bc7a4b8687b529dfdbc76502708a2090e87e966");
-# """)
 
-# Commit changes and close the connection
+
 conn.commit()
 conn.close()
-
-print("Table created successfully!")
