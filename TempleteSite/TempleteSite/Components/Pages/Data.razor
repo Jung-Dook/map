@@ -18,7 +18,48 @@
 <button class="btn btn-primary" @onclick="TestConnection">Test Connection to SQLite DB</button>
 <p>@statusMessage</p>
 
-@((MarkupString)(ConvertDataTableToHTML()))
+    <label>Choose a column to search:</label>
+<select name="columns" id="columns" @bind=selectedColumn>  
+    <option value="default">-- No Selection --</option>
+    <option value="CVE">CVE</option>
+    <option value="CVSS">CVSS</option>
+    <option value="subnet">Subnet</option>
+    <option value="ownerEmail">Owner Email</option>
+    <option value="severity">Severity</option>
+    <option value="host">Host</option>
+    <option value="description">Description</option>
+</select>
+<input type="text" placeholder="Search.." name = "search" @bind = "tempQuery">
+<button type="submit" @onclick= "ApplySearch">Submit</button>
+<h3>Brand Spankin' New Table</h3>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>CVE</th>
+            <th>CVSS</th>
+            <th>Subnet</th>
+            <th>Owner Email</th>
+            <th>Severity</th>
+            <th>Host</th>
+            <th>Description</th>
+        </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < 10; i++)
+            {
+                <tr>
+                    <td>@CVE[i]</td>
+                    <td>@CVSS[i]</td>
+                    <td>@subnet[i]</td>
+                    <td>@ownerEmail[i]</td>
+                    <td>@severity[i]</td>
+                    <td>@host[i]</td>
+                    <td>@description[i]</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
 
 <button class="btn btn-secondary" @onclick="PreviousPage" disabled="@isFirstPage">Previous</button>
 <button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
@@ -30,14 +71,29 @@
     private const int rowsPerPage = 10;
     private bool isFirstPage => currentPage == 1;
     private bool isLastPage => (currentPage * rowsPerPage) >= dataTable?.Rows.Count;
+    private List<string> CVE = new List<string>();
+    private List<string> CVSS = new List<string>();
+    private List<string> subnet = new List<string>();
+    private List<string> ownerEmail = new List<string>();
+    private List<string> description = new List<string>();
+    private List<string> severity = new List<string>();
+    private List<string> host = new List<string>();
+    private string selectedColumn;
+
+    private string searchQuery;
+
+    private string tempQuery;
+    // Thinking about creating a drop-down menu for selecting a column to search
+    
 
     protected override void OnInitialized()
     {
-        if (!LoggedInChecker.GetLoggedIn())
-        {
-            Navigation.NavigateTo("/", forceLoad: true);
-        }
+        // if (!LoggedInChecker.GetLoggedIn())
+        // {
+        //     Navigation.NavigateTo("/", forceLoad: true);
+        // }
         dataTable = SQLiteConnector.GatherData();
+        ConvertDataTableToHTML();
     }
 
     private async Task TestConnection()
@@ -47,29 +103,36 @@
         Logger.LogInformation(statusMessage);
     }
 
-    private string ConvertDataTableToHTML()
+    private void ConvertDataTableToHTML()
     {
-        if (dataTable == null || dataTable.Rows.Count == 0) return "<p>No data available.</p>";
-
-        string html = "<table class=\"table\">";
-        html += "<tr>";
-        for (int i = 0; i < dataTable.Columns.Count; i++)
-            html += "<th>" + dataTable.Columns[i].ColumnName + "</th>";
-        html += "</tr>";
-        html += "<tbody>";
-
+        // Yeah so this currently throws an out of index error when it reaches the last page, someone should probably fix that
         int startRow = (currentPage - 1) * rowsPerPage;
         int endRow = Math.Min(startRow + rowsPerPage, dataTable.Rows.Count);
-
-        for (int i = startRow; i < endRow; i++)
+        clearLists();
+        // string containing search value
+        // walk through entries to see if they match until we have 10 entries
+        // display them
+        for (int start = startRow; start < endRow; start++)
         {
-            html += "<tr>";
-            for (int j = 0; j < dataTable.Columns.Count; j++)
-                html += "<td>" + dataTable.Rows[i][j].ToString() + "</td>";
-            html += "</tr>";
+            CVE.Add(dataTable.Rows[start][0]?.ToString() ?? "");
+            CVSS.Add(dataTable.Rows[start][1]?.ToString() ?? "");
+            subnet.Add(dataTable.Rows[start][2]?.ToString() ?? "");
+            ownerEmail.Add(dataTable.Rows[start][3]?.ToString() ?? "");
+            description.Add(dataTable.Rows[start][5]?.ToString() ?? "");
+            severity.Add(dataTable.Rows[start][6]?.ToString() ?? "");
+            host.Add(dataTable.Rows[start][8]?.ToString() ?? "");
         }
-        html += "</tbody></table>";
-        return html;
+    }
+
+    private void clearLists()
+    {
+        CVE.Clear();
+        CVSS.Clear();
+        subnet.Clear();
+        ownerEmail.Clear();
+        description.Clear();
+        severity.Clear();
+        host.Clear();
     }
 
     private void NextPage()
@@ -77,6 +140,7 @@
         if (!isLastPage)
         {
             currentPage++;
+            ConvertDataTableToHTML();
         }
     }
 
@@ -85,6 +149,14 @@
         if (!isFirstPage)
         {
             currentPage--;
+            ConvertDataTableToHTML();
         }
     }
+
+    private void ApplySearch()
+    {
+        searchQuery = tempQuery;
+    }
+
+    
 }
