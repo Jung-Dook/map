@@ -18,9 +18,19 @@
 <button class="btn btn-primary" @onclick="TestConnection">Test Connection to SQLite DB</button>
 <p>@statusMessage</p>
 
-<div>
     <label>Choose a column to search:</label>
-</div>
+<select name="columns" id="columns" @bind=selectedColumn>  
+    <option value="default">-- No Selection --</option>
+    <option value="CVE">CVE</option>
+    <option value="CVSS">CVSS</option>
+    <option value="subnet">Subnet</option>
+    <option value="ownerEmail">Owner Email</option>
+    <option value="severity">Severity</option>
+    <option value="host">Host</option>
+    <option value="description">Description</option>
+</select>
+<input type="text" placeholder="Search.." name = "search" @bind = "tempQuery">
+<button type="submit" @onclick= "ApplySearch">Submit</button>
 <h3>Brand Spankin' New Table</h3>
     <table class="table table-striped">
         <thead>
@@ -31,7 +41,7 @@
             <th>Owner Email</th>
             <th>Severity</th>
             <th>Host</th>
-            <th>Dscription</th>
+            <th>Description</th>
         </tr>
         </thead>
         <tbody>
@@ -68,16 +78,20 @@
     private List<string> description = new List<string>();
     private List<string> severity = new List<string>();
     private List<string> host = new List<string>();
-    
+    private string selectedColumn;
+
+    private string searchQuery;
+
+    private string tempQuery;
     // Thinking about creating a drop-down menu for selecting a column to search
     
 
     protected override void OnInitialized()
     {
-        if (!LoggedInChecker.GetLoggedIn())
-        {
-            Navigation.NavigateTo("/", forceLoad: true);
-        }
+        // if (!LoggedInChecker.GetLoggedIn())
+        // {
+        //     Navigation.NavigateTo("/", forceLoad: true);
+        // }
         dataTable = SQLiteConnector.GatherData();
         ConvertDataTableToHTML();
     }
@@ -95,6 +109,9 @@
         int startRow = (currentPage - 1) * rowsPerPage;
         int endRow = Math.Min(startRow + rowsPerPage, dataTable.Rows.Count);
         clearLists();
+        // string containing search value
+        // walk through entries to see if they match until we have 10 entries
+        // display them
         for (int start = startRow; start < endRow; start++)
         {
             CVE.Add(dataTable.Rows[start][0]?.ToString() ?? "");
@@ -104,7 +121,6 @@
             description.Add(dataTable.Rows[start][5]?.ToString() ?? "");
             severity.Add(dataTable.Rows[start][6]?.ToString() ?? "");
             host.Add(dataTable.Rows[start][8]?.ToString() ?? "");
-            
         }
     }
 
@@ -136,4 +152,11 @@
             ConvertDataTableToHTML();
         }
     }
+
+    private void ApplySearch()
+    {
+        searchQuery = tempQuery;
+    }
+
+    
 }
