@@ -6,129 +6,150 @@ import pandas as pd # Used to simplify JSON Data
 from pandas import json_normalize # Used to simplify JSON Data
 import pprint  # Used to simplify JSON Data
 import os # Used to create or check for the existence of a folder.
-import time # Obviously used for Time/Date Functions 
+import datetime  
 from dotenv import load_dotenv
 import sqlite3
 
 #authenticate session
 
-load_dotenv()
-urllib3.disable_warnings()
-payload = {
-    "format": "csv",
-    "reportContents": {
-        "csvColumns": {
-            "id": True,
-            "cve": True,
-            "cvss": True,
-            "risk": True,
-            "hostname": True,
-            "protocol": True,
-            "port": True,
-            "plugin_name": True,
-            "synopsis": False,
-            "description": True,
-            "solution": False,
-            "see_also": False,
-            "plugin_output": False,
-            "stig_severity": True,
-            "cvss3_base_score": False,
-            "cvss_temporal_score": False,
-            "cvss3_temporal_score": False,
-            "risk_factor": False,
-            "references": False,
-            "plugin_information": False,
-            "exploitable_with": False
-        }
-    },
-    "extraFilters": {
-        "host_ids": [],
-        "plugin_ids": []
-    }
-}
+# load_dotenv()
+# urllib3.disable_warnings()
+# payload = {
+#     "format": "csv",
+#     "reportContents": {
+#         "csvColumns": {
+#             "id": True,
+#             "cve": True,
+#             "cvss": True,
+#             "risk": True,
+#             "hostname": True,
+#             "protocol": True,
+#             "port": True,
+#             "plugin_name": True,
+#             "synopsis": False,
+#             "description": True,
+#             "solution": False,
+#             "see_also": False,
+#             "plugin_output": False,
+#             "stig_severity": True,
+#             "cvss3_base_score": False,
+#             "cvss_temporal_score": False,
+#             "cvss3_temporal_score": False,
+#             "risk_factor": False,
+#             "references": False,
+#             "plugin_information": False,
+#             "exploitable_with": False
+#         }
+#     },
+#     "extraFilters": {
+#         "host_ids": [],
+#         "plugin_ids": []
+#     }
+# }
+# 
+# nessus_url = f"https://transcribe.ship.edu:8834/"
+# key = os.getenv("NESSUS_KEY")
+# secret = os.getenv("NESSUS_SECRET")
+# formatted_vulns = list()
+# 
+# headers = {'Content-type': 'application/json', 'X-ApiKeys': f'accessKey={key}; secretKey={secret}'}
+# 
+# sleepPeriod = 5
+# 
+# # Create a session, this allows you to conduct multiple operation without authenticating repeatedly.
+# session = requests.session()
+# session.headers.update(headers)
+# 
+# # Connect and Authenticate
+# request = session.get(nessus_url + '/scans', verify=False)
+# 
+# # Print the Status Code, we are looking for a 200 OK
+# print(request.status_code)
+# 
+# # Print the data returned from the request
+# #pprint.pprint(request.json())
+# 
+# folders = json.loads(request.text)['folders']
+# scans = json.loads(request.text)['scans']
+# 
+# folders_df = json_normalize(folders)
+# 
+# list_of_folders = folders_df.id.to_list()
+# for item in list_of_folders:
+#     print(item)
+# 
+# scans_df = json_normalize(scans)
+# 
+# needed_scan_ids = [25, 23, 505, 9, 19, 1601, 14]
+# scans_dictionary = pd.Series(scans_df.name.values, index=scans_df.id).to_dict()
+# filtered_scans = {scan_id: name for scan_id, name in scans_dictionary.items() if scan_id in needed_scan_ids}
+# for scan_id, name in filtered_scans.items():
+#     print(f'{scan_id}:{name}')
+# 
+# if not os.path.exists(os.getcwd()):
+#     print("lalalalalala")
+#     #this should never happen
+# else:
+#     print('Folder Exists!')
+# 
+# # Using the existing session, from our list of scans (id), we will download each scan to a CSV.
+# print(filtered_scans.items())
+# for scan_id, name in filtered_scans.items():
+#     scan_url = f'{nessus_url}/scans/{scan_id}/export'
+#     # get the file id
+#     scan_request = session.get(url=scan_url, headers=headers, verify=False)
+#     jsonPayload = json.dumps(payload)
+#     r = requests.post(url=scan_url, headers=headers, data=jsonPayload, verify=False)
+#     jsonData = r.json()
+#     scanFile = str(jsonData['file'])
+#     scanToken = str(jsonData['token'])
+#     status = "loading"
+#     # Use the file just received and check to see if it's 'ready', otherwise sleep for sleepPeriod seconds and try again
+#     while status != 'ready':
+#         URL = nessus_url + "/scans/" + str(scan_id) + "/export/" + scanFile + "/status"
+#         t = requests.get(url=URL, headers=headers, verify=False)
+#         data = t.json()
+#         if data['status'] == 'ready':
+#             status = 'ready'
+#         else:
+#             time.sleep(sleepPeriod)
+#     # Now that the report is ready, download
+#     URL = nessus_url + "/scans/" + str(scan_id) + "/export/" + scanFile + "/download"
+#     d = requests.get(url=URL, headers=headers, verify=False)
+#     dataBack = d.text
+#     # Clean up the CSV data
+#     csvData = dataBack.split('\r\n', -1)
+#     NAMECLEAN = name.replace('/', '-', -1)
+#     print("-----------------------------------------------")
+#     print("Starting Download " + NAMECLEAN)
+#     output_file = f'{os.getcwd()}/{NAMECLEAN}.csv'
+#     with open(output_file,'w') as csvfile:
+#         for line in csvData:
+#             csvfile.writelines(line+'\n')
+# print('===================================')
+# print("All Tasks Completed!")
 
-nessus_url = f"https://transcribe.ship.edu:8834/"
-key = os.getenv("NESSUS_KEY")
-secret = os.getenv("NESSUS_SECRET")
+scans = {".28.csv", ".32.csv", ".36.csv", ".64.csv", ".128.csv", "KLN.csv", "vpn1 and firewall.csv"}
+
 formatted_vulns = list()
-
-headers = {'Content-type': 'application/json', 'X-ApiKeys': f'accessKey={key}; secretKey={secret}'}
-
-sleepPeriod = 5
-
-# Create a session, this allows you to conduct multiple operation without authenticating repeatedly.
-session = requests.session()
-session.headers.update(headers)
-
-# Connect and Authenticate
-request = session.get(nessus_url + '/scans', verify=False)
-
-# Print the Status Code, we are looking for a 200 OK
-print(request.status_code)
-
-# Print the data returned from the request
-#pprint.pprint(request.json())
-
-folders = json.loads(request.text)['folders']
-scans = json.loads(request.text)['scans']
-
-folders_df = json_normalize(folders)
-
-list_of_folders = folders_df.id.to_list()
-for item in list_of_folders:
-    print(item)
-
-scans_df = json_normalize(scans)
-
-needed_scan_ids = [25, 23, 505, 9, 19, 1601, 14]
-scans_dictionary = pd.Series(scans_df.name.values, index=scans_df.id).to_dict()
-filtered_scans = {scan_id: name for scan_id, name in scans_dictionary.items() if scan_id in needed_scan_ids}
-for scan_id, name in filtered_scans.items():
-    print(f'{scan_id}:{name}')
-
-if not os.path.exists(os.getcwd()):
-    print("lalalalalala")
-    #this should never happen
-else:
-    print('Folder Exists!')
-
-# Using the existing session, from our list of scans (id), we will download each scan to a CSV.
-print(filtered_scans.items())
-for scan_id, name in filtered_scans.items():
-    scan_url = f'{nessus_url}/scans/{scan_id}/export'
-    # get the file id
-    scan_request = session.get(url=scan_url, headers=headers, verify=False)
-    jsonPayload = json.dumps(payload)
-    r = requests.post(url=scan_url, headers=headers, data=jsonPayload, verify=False)
-    jsonData = r.json()
-    scanFile = str(jsonData['file'])
-    scanToken = str(jsonData['token'])
-    status = "loading"
-    # Use the file just received and check to see if it's 'ready', otherwise sleep for sleepPeriod seconds and try again
-    while status != 'ready':
-        URL = nessus_url + "/scans/" + str(scan_id) + "/export/" + scanFile + "/status"
-        t = requests.get(url=URL, headers=headers, verify=False)
-        data = t.json()
-        if data['status'] == 'ready':
-            status = 'ready'
-        else:
-            time.sleep(sleepPeriod)
-    # Now that the report is ready, download
-    URL = nessus_url + "/scans/" + str(scan_id) + "/export/" + scanFile + "/download"
-    d = requests.get(url=URL, headers=headers, verify=False)
-    dataBack = d.text
-    # Clean up the CSV data
-    csvData = dataBack.split('\r\n', -1)
-    NAMECLEAN = name.replace('/', '-', -1)
-    print("-----------------------------------------------")
-    print("Starting Download " + NAMECLEAN)
-    output_file = f'{os.getcwd()}/{NAMECLEAN}.csv'
-    with open(output_file,'w') as csvfile:
-        for line in csvData:
-            csvfile.writelines(line+'\n')
-print('===================================')
-print("All Tasks Completed!")
-
+for csv in scans:
+    print(os.path.join(os.getcwd(), csv))
+    currentScan = pd.read_csv(os.path.join(os.getcwd(), csv), encoding='unicode_escape')
+    currentScan = currentScan[currentScan['Risk'].notnull()]
+    print(currentScan)
+    for index, row in currentScan.iterrows():
+         formatted_vulns.append({
+             "CVE": row['CVE'],
+             "Host": row['Host'],
+             "CVSS": row['CVSS v2.0'],
+             "Severity": row['Risk'],
+             "Port": row['Port'],
+             "Subnet": row['IMPLEMENT THIS'],
+             "OwnerEmail": row['IMPLEMENT THIS'],
+             "Description": row['Name'],
+             "Shelved": False,
+             "Deadline": (datetime.utcnow() + datetime.timedelta(days=30)).isoformat()
+         })
 
 # response = requests.get(folder_grab_url, headers=headers, verify=False)
 # 
