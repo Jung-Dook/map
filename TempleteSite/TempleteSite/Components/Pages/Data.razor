@@ -18,14 +18,10 @@
 <button class="btn btn-primary" @onclick="TestConnection">Test Connection to SQLite DB</button>
 <p>@statusMessage</p>
 
-
+<div>
+    <label>Choose a column to search:</label>
+</div>
 <h3>Brand Spankin' New Table</h3>
-@if (CVE == null)
-{
-    <p>Loading...</p>
-}
-else
-{
     <table class="table table-striped">
         <thead>
         <tr>
@@ -53,7 +49,7 @@ else
             }
         </tbody>
     </table>
-}
+
 
 <button class="btn btn-secondary" @onclick="PreviousPage" disabled="@isFirstPage">Previous</button>
 <button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
@@ -72,6 +68,8 @@ else
     private List<string> description = new List<string>();
     private List<string> severity = new List<string>();
     private List<string> host = new List<string>();
+    
+    // Thinking about creating a drop-down menu for selecting a column to search
     
 
     protected override void OnInitialized()
@@ -93,6 +91,7 @@ else
 
     private void ConvertDataTableToHTML()
     {
+        // Yeah so this currently throws an out of index error when it reaches the last page, someone should probably fix that
         int startRow = (currentPage - 1) * rowsPerPage;
         int endRow = Math.Min(startRow + rowsPerPage, dataTable.Rows.Count);
         clearLists();
