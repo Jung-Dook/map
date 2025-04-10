@@ -6,7 +6,7 @@ import pandas as pd # Used to simplify JSON Data
 from pandas import json_normalize # Used to simplify JSON Data
 import pprint  # Used to simplify JSON Data
 import os # Used to create or check for the existence of a folder.
-import datetime  
+from datetime import datetime, timezone, timedelta
 from dotenv import load_dotenv
 import sqlite3
 
@@ -131,6 +131,16 @@ import sqlite3
 
 scans = {".28.csv", ".32.csv", ".36.csv", ".64.csv", ".128.csv", "KLN.csv", "vpn1 and firewall.csv"}
 
+email_dict = {
+    '.128' : "mfcubb@sufoundation.org",
+    '.36' : "tcboyum@ship.edu",
+    '.64' : "mfluther@ship.edu",
+    '.28' : "cwkegerreis@ship.edu",
+    '.32' : "whp@ship.edu",
+    'KLN' : "whp@ship.edu",
+    'vpn1 and firewall' : "whp@ship.edu"
+}
+
 formatted_vulns = list()
 for csv in scans:
     print(os.path.join(os.getcwd(), csv))
@@ -141,15 +151,40 @@ for csv in scans:
          formatted_vulns.append({
              "CVE": row['CVE'],
              "Host": row['Host'],
-             "CVSS": row['CVSS v2.0'],
+             "CVSS": row['CVSS v2.0 Base Score'],
              "Severity": row['Risk'],
              "Port": row['Port'],
-             "Subnet": row['IMPLEMENT THIS'],
-             "OwnerEmail": row['IMPLEMENT THIS'],
+             "Subnet": csv[:-4],
+             "OwnerEmail": email_dict.get(csv[:-4]),
              "Description": row['Name'],
              "Shelved": False,
-             "Deadline": (datetime.utcnow() + datetime.timedelta(days=30)).isoformat()
+             "Deadline": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
          })
+conn = sqlite3.connect("vuln_data.db")
+cursor = conn.cursor()
+
+for vuln in formatted_vulns:
+    try:
+        cursor.execute('''
+            INSERT INTO Vulnerability (CVE, Host, CVSS_Score, Severity, Subnet, OwnerEmail, Description, Shelved, Deadline, Port)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            vuln["CVE"],
+            vuln["Host"],
+            vuln["CVSS"],
+            vuln["Severity"],
+            vuln["Subnet"],
+            vuln["OwnerEmail"],
+            vuln["Description"],
+            vuln["Shelved"],
+            vuln["Deadline"],
+            vuln["Port"]
+        ))
+    except sqlite3.IntegrityError as e:
+        continue
+
+conn.commit()
+conn.close()
 
 # response = requests.get(folder_grab_url, headers=headers, verify=False)
 # 

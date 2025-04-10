@@ -74,6 +74,7 @@ for dictionary in good_data:
             "Subnet": subnet,
             "OwnerEmail": email_dict.get(subnet, "whp@ship.edu"),
             "Description": current_vuln.get("summary"),
+            "Port": dictionary.get("port"),
             "Shelved": "False",
             "Deadline": (datetime.utcnow() + timedelta(days=30)).isoformat()
         })
@@ -84,8 +85,8 @@ cursor = conn.cursor()
 for vuln in formatted_vulns:
     try:
         cursor.execute('''
-            INSERT INTO Vulnerability (CVE, Host, CVSS_Score, Severity, Subnet, OwnerEmail, Description, Shelved, Deadline)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO Vulnerability (CVE, Host, CVSS_Score, Severity, Subnet, OwnerEmail, Description, Shelved, Deadline, Port)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             vuln["CVE"],
             vuln["Host"],
@@ -95,7 +96,8 @@ for vuln in formatted_vulns:
             vuln["OwnerEmail"],
             vuln["Description"],
             vuln["Shelved"],
-            vuln["Deadline"]
+            vuln["Deadline"],
+            vuln["Port"]
         ))
     except sqlite3.IntegrityError as e:
         continue
