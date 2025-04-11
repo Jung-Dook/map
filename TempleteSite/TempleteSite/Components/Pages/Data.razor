@@ -22,11 +22,11 @@
 <select name="columns" id="columns" @bind=selectedColumn>  
     <option value="default">-- No Selection --</option>
     <option value="CVE">CVE</option>
+    <option value="host">Host</option>
     <option value="CVSS_Score">CVSS</option>
     <option value="subnet">Subnet</option>
     <option value="ownerEmail">Owner Email</option>
     <option value="severity">Severity</option>
-    <option value="host">Host</option>
     <option value="description">Description</option>
 </select>
 <input type="text" placeholder="Search.." name = "search" @bind = "tempQuery">
@@ -36,11 +36,11 @@
         <thead>
         <tr>
             <th>CVE</th>
+            <th>Host</th>
             <th>CVSS</th>
             <th>Subnet</th>
             <th>Owner Email</th>
             <th>Severity</th>
-            <th>Host</th>
             <th>Description</th>
         </tr>
         </thead>
@@ -49,11 +49,11 @@
         {
             <tr>
                 <td>@CVE[i]</td>
+                <td>@host[i]</td>
                 <td>@CVSS[i]</td>
                 <td>@subnet[i]</td>
                 <td>@ownerEmail[i]</td>
                 <td>@severity[i]</td>
-                <td>@host[i]</td>
                 <td>@description[i]</td>
             </tr>
         }
@@ -72,12 +72,12 @@
     private bool isFirstPage => currentPage == 1;
     private bool isLastPage;
     private List<string> CVE = new List<string>();
+    private List<string> host = new List<string>();
     private List<string> CVSS = new List<string>();
     private List<string> subnet = new List<string>();
     private List<string> ownerEmail = new List<string>();
     private List<string> description = new List<string>();
     private List<string> severity = new List<string>();
-    private List<string> host = new List<string>();
     private string selectedColumn;
 
     private string searchQuery;
@@ -125,12 +125,12 @@
         for (int i = startRow; i < endRow; i++)
         {
             CVE.Add(filteredRows[i][0]?.ToString() ?? "");
-            CVSS.Add(filteredRows[i][1]?.ToString() ?? "");
-            subnet.Add(filteredRows[i][2]?.ToString() ?? "");
-            ownerEmail.Add(filteredRows[i][3]?.ToString() ?? "");
-            description.Add(filteredRows[i][5]?.ToString() ?? "");
-            severity.Add(filteredRows[i][6]?.ToString() ?? "");
-            host.Add(filteredRows[i][8]?.ToString() ?? "");
+            host.Add(filteredRows[i][1]?.ToString() ?? "");
+            CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
+            subnet.Add(filteredRows[i][3]?.ToString() ?? "");
+            ownerEmail.Add(filteredRows[i][4]?.ToString() ?? "");
+            description.Add(filteredRows[i][6]?.ToString() ?? "");
+            severity.Add(filteredRows[i][7]?.ToString() ?? "");
         }
 
         // Update isLastPage logic based on filtered result
