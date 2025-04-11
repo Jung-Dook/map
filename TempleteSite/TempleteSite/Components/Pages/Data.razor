@@ -83,15 +83,14 @@
     private string searchQuery;
 
     private string tempQuery;
-    // Thinking about creating a drop-down menu for selecting a column to search
     
 
     protected override void OnInitialized()
     {
-        // if (!LoggedInChecker.GetLoggedIn())
-        // {
-        //     Navigation.NavigateTo("/", forceLoad: true);
-        // }
+         if (!LoggedInChecker.GetLoggedIn())
+         {
+             Navigation.NavigateTo("/", forceLoad: true);
+         }
         dataTable = SQLiteConnector.GatherData();
         ConvertDataTableToHTML();
     }
@@ -106,8 +105,7 @@
     private void ConvertDataTableToHTML()
     {
         clearLists();
-
-        // Apply search filter
+        
         string filterExpression = string.Empty;
         if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
         {
@@ -117,8 +115,7 @@
         DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
             ? dataTable.Select()
             : dataTable.Select(filterExpression);
-
-        // Update pagination bounds
+        
         int startRow = (currentPage - 1) * rowsPerPage;
         int endRow = Math.Min(startRow + rowsPerPage, filteredRows.Length);
 
@@ -132,8 +129,7 @@
             description.Add(filteredRows[i][6]?.ToString() ?? "");
             severity.Add(filteredRows[i][7]?.ToString() ?? "");
         }
-
-        // Update isLastPage logic based on filtered result
+        
         isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
     }
 
