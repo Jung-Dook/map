@@ -11,6 +11,7 @@ cursor.execute("""
     Host TEXT,
     CVSS_Score double,
     Subnet varchar(15),
+    Port integer,
     OwnerEmail varchar(30),
     Shelved integer,
     Description TEXT,
