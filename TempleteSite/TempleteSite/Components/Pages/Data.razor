@@ -25,6 +25,7 @@
     <option value="host">Host</option>
     <option value="CVSS_Score">CVSS</option>
     <option value="subnet">Subnet</option>
+    <option value="port">Port</option>
     <option value="ownerEmail">Owner Email</option>
     <option value="severity">Severity</option>
     <option value="description">Description</option>
@@ -39,6 +40,7 @@
             <th>Host</th>
             <th>CVSS</th>
             <th>Subnet</th>
+            <th>Port</th>
             <th>Owner Email</th>
             <th>Severity</th>
             <th>Description</th>
@@ -52,6 +54,7 @@
                 <td>@host[i]</td>
                 <td>@CVSS[i]</td>
                 <td>@subnet[i]</td>
+                <td>@port[i]</td>
                 <td>@ownerEmail[i]</td>
                 <td>@severity[i]</td>
                 <td>@description[i]</td>
@@ -75,6 +78,7 @@
     private List<string> host = new List<string>();
     private List<string> CVSS = new List<string>();
     private List<string> subnet = new List<string>();
+    private List<string> port = new List<string>();
     private List<string> ownerEmail = new List<string>();
     private List<string> description = new List<string>();
     private List<string> severity = new List<string>();
@@ -125,9 +129,10 @@
             host.Add(filteredRows[i][1]?.ToString() ?? "");
             CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
             subnet.Add(filteredRows[i][3]?.ToString() ?? "");
-            ownerEmail.Add(filteredRows[i][4]?.ToString() ?? "");
-            description.Add(filteredRows[i][6]?.ToString() ?? "");
-            severity.Add(filteredRows[i][7]?.ToString() ?? "");
+            port.Add(filteredRows[i][4]?.ToString() ?? "");
+            ownerEmail.Add(filteredRows[i][5]?.ToString() ?? "");
+            description.Add(filteredRows[i][7]?.ToString() ?? "");
+            severity.Add(filteredRows[i][8]?.ToString() ?? "");
         }
         
         isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
@@ -136,12 +141,13 @@
     private void clearLists()
     {
         CVE.Clear();
+        host.Clear();
         CVSS.Clear();
         subnet.Clear();
+        port.Clear();
         ownerEmail.Clear();
         description.Clear();
         severity.Clear();
-        host.Clear();
     }
 
     private void NextPage()
