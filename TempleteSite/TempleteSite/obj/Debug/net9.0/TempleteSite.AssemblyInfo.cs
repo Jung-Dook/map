@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TempleteSite")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+82e5ce2f859051a444b4464b103f0eff655c872f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+636dbd7ed8b72b3ae235bbc32c966e888fe0d557")]
 [assembly: System.Reflection.AssemblyProductAttribute("TempleteSite")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TempleteSite")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
