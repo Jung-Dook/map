@@ -112,7 +112,7 @@
     {
         clearLists();
         
-        string filterExpression = "resolved = true";
+        string filterExpression = "resolved = 1";
         if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
         {
             filterExpression += $"{selectedColumn} LIKE '%{searchQuery}%'";
