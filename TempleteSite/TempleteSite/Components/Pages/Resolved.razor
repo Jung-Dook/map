@@ -1,4 +1,5 @@
 ﻿@page "/resolved"
+@using System.Data
 @using TemplateSite.Services
 @using TempleteSite.Services
 @inject SQLiteConnector SQLiteConnector
@@ -7,7 +8,95 @@
 
 <h3>Resolved</h3>
 
+<label>Choose column(s) to see:</label>
+<button @onclick="@ShowAllColumns">Show All</button>
+<input type="checkbox" @bind="showCVE"/> CVE
+<input type="checkbox" @bind="showCVSS"/> CVSS
+<input type="checkbox" @bind="showSubnet"/> Subnet
+<input type="checkbox" @bind="showPort"/> Port
+<input type="checkbox" @bind="showOwnerEmail"/> Owner Email
+<input type="checkbox" @bind="showSeverity"/> Severity
+<input type="checkbox" @bind="showHost"/> Host
+<input type="checkbox" @bind="showDescription"/> Description
+<br/>
+
+<label>Choose a column to search:</label>
+<select name="columns" id="columns" @bind=selectedColumn>  
+    <option value="default">-- No Selection --</option>
+    <option value="CVE">CVE</option>
+    <option value="host">Host</option>
+    <option value="CVSS_Score">CVSS</option>
+    <option value="subnet">Subnet</option>
+    <option value="port">Port</option>
+    <option value="ownerEmail">Owner Email</option>
+    <option value="severity">Severity</option>
+    <option value="description">Description</option>
+</select>
+<input type="text" placeholder="Search.." name = "search" @bind = "tempQuery">
+<button type="submit" @onclick= "ApplySearch">Submit</button>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th style="@ShowColumn(showCVE)">CVE</th>
+            <th style="@ShowColumn(showCVSS)">CVSS</th>
+            <th style="@ShowColumn(showSubnet)">Subnet</th>
+            <th style="@ShowColumn(showPort)">Port</th>
+            <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
+            <th style="@ShowColumn(showSeverity)">Severity</th>
+            <th style="@ShowColumn(showHost)">Host</th>
+            <th style="@ShowColumn(showDescription)">Description</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (int i = 0; i < CVE.Count; i++)
+        {
+            <tr>
+                <td style="@ShowColumn(showCVE)">@CVE[i]</td>
+                <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
+                <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
+                <th style="@ShowColumn(showPort)">@port[i]</th>
+                <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
+                <td style="@ShowColumn(showSeverity)">@severity[i]</td>
+                <td style="@ShowColumn(showHost)">@host[i]</td>
+                <td style="@ShowColumn(showDescription)">@description[i]</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+<button class="btn btn-secondary" @onclick="PreviousPage" disabled="@isFirstPage">Previous</button>
+<button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
+
 @code {
+    private DataTable dataTable;
+    private int currentPage = 1;
+    private const int rowsPerPage = 10;
+    private bool isFirstPage => currentPage == 1;
+    private bool isLastPage;
+    private List<string> CVE = new List<string>();
+    private List<string> host = new List<string>();
+    private List<string> CVSS = new List<string>();
+    private List<string> subnet = new List<string>();
+    private List<string> port = new List<string>();
+    private List<string> ownerEmail = new List<string>();
+    private List<string> description = new List<string>();
+    private List<string> severity = new List<string>();
+    private string selectedColumn;
+    private bool showCVE = true; 
+    private bool showCVSS = true; 
+    private bool showSubnet = true; 
+    private bool showOwnerEmail = true; 
+    private bool showSeverity = true; 
+    private bool showHost = true; 
+    private bool showDescription = true;
+    private bool showPort = true;
+
+    private string searchQuery;
+
+    private string tempQuery;
+
+    private string ShowColumn(bool visible) => visible ? "" : "display: none;";
+    
     protected override void OnInitialized()
     {
         // Redirect if the user is NOT logged in
@@ -15,5 +104,95 @@
         {
             Navigation.NavigateTo("/", forceLoad: true);
         }
+        dataTable = SQLiteConnector.GatherData();
+        ConvertDataTableToHTML();
+    }
+    
+    private void ConvertDataTableToHTML()
+    {
+        clearLists();
+        
+        string filterExpression = "resolved = true";
+        if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
+        {
+            filterExpression += $"{selectedColumn} LIKE '%{searchQuery}%'";
+        }
+
+        DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
+            ? dataTable.Select()
+            : dataTable.Select(filterExpression);
+        
+        int startRow = (currentPage - 1) * rowsPerPage;
+        int endRow = Math.Min(startRow + rowsPerPage, filteredRows.Length);
+
+        for (int i = startRow; i < endRow; i++)
+        {
+            CVE.Add(filteredRows[i][0]?.ToString() ?? "");
+            host.Add(filteredRows[i][1]?.ToString() ?? "");
+            CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
+            subnet.Add(filteredRows[i][3]?.ToString() ?? "");
+            port.Add(filteredRows[i][4]?.ToString() ?? "");
+            ownerEmail.Add(filteredRows[i][5]?.ToString() ?? "");
+            description.Add(filteredRows[i][7]?.ToString() ?? "");
+            severity.Add(filteredRows[i][8]?.ToString() ?? "");
+        }
+        
+        isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
+    }
+    
+    private void clearLists()
+    {
+        CVE.Clear();
+        host.Clear();
+        CVSS.Clear();
+        subnet.Clear();
+        port.Clear();
+        ownerEmail.Clear();
+        description.Clear();
+        severity.Clear();
+    }
+
+    private void NextPage()
+    {
+        if (!isLastPage)
+        {
+            currentPage++;
+            ConvertDataTableToHTML();
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (!isFirstPage)
+        {
+            currentPage--;
+            ConvertDataTableToHTML();
+        }
+    }
+
+    private void ApplySearch()
+    {
+        if (!string.IsNullOrWhiteSpace(tempQuery) && selectedColumn != "default")
+        {
+            searchQuery = tempQuery;
+        }
+        else
+        {
+            searchQuery = null;
+        }
+        currentPage = 1;
+        ConvertDataTableToHTML();
+    }
+
+    private void ShowAllColumns()
+    {
+        showCVE = true; 
+        showCVSS = true; 
+        showSubnet = true; 
+        showOwnerEmail = true; 
+        showSeverity = true; 
+        showHost = true; 
+        showDescription = true;
+        showPort = true;
     }
 }
