@@ -8,6 +8,21 @@
 <h3>Shelved Data</h3>
 @* // I guess first thing to do is create a table, prolly smart *@
 
+<div>
+    <label>Choose column(s) to see:</label>
+    <button @onclick="@ShowAllColumns">Show All</button>
+    <input type="checkbox" @bind="showCVE"/> CVE
+    <input type="checkbox" @bind="showCVSS"/> CVSS
+    <input type="checkbox" @bind="showSubnet"/> Subnet
+    <input type="checkbox" @bind="showPort"/> Port
+    <input type="checkbox" @bind="showOwnerEmail"/> Owner Email
+    <input type="checkbox" @bind="showSeverity"/> Severity
+    <input type="checkbox" @bind="showHost"/> Host
+    <input type="checkbox" @bind="showDescription"/> Description
+    <br/>
+</div>
+
+<div>
 <table class="shelved table">
     <thead>
     <tr>
@@ -32,7 +47,7 @@
     }
     </tbody>
 </table>
-
+</div>
 
 <button class="btn btn-secondary" @onclick="PreviousPage" disabled="@isFirstPage">Previous</button>
 <button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
