@@ -138,10 +138,10 @@
     {
         clearLists();
         
-        string filterExpression = string.Empty;
+        string filterExpression = "resolved = 0 AND shelved = 0";
         if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
         {
-            filterExpression = $"{selectedColumn} LIKE '%{searchQuery}%'";
+            filterExpression += $"{selectedColumn} LIKE '%{searchQuery}%'";
         }
 
         DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
