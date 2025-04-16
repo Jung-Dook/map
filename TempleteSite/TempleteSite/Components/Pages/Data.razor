@@ -48,10 +48,12 @@
     <table class="table table-striped">
         <thead>
         <tr>
+            <th>Select Row</th>
             <th style="@ShowColumn(showCVE)">CVE</th>
             <th style="@ShowColumn(showCVSS)">CVSS</th>
             <th style="@ShowColumn(showSubnet)">Subnet</th>
             <th style="@ShowColumn(showPort)">Port</th>
+            <th>Change Email</th>
             <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
             <th style="@ShowColumn(showSeverity)">Severity</th>
             <th style="@ShowColumn(showHost)">Host</th>
@@ -61,11 +63,15 @@
         <tbody>
         @for (int i = 0; i < CVE.Count; i++)
         {
+            int index = i;
             <tr>
+                <td><input type="checkbox" @bind="selectedRow[index]"/></td>
                 <td style="@ShowColumn(showCVE)">@CVE[i]</td>
                 <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
                 <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
                 <th style="@ShowColumn(showPort)">@port[i]</th>
+                <th style="@ShowColumn(selectedRow[i])"><input type="text" @bind="tempEmail[index]"/>
+                    <br/><button @onclick="ChangeOwnership">Change Vulnerability Ownership</button></th>
                 <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
                 <td style="@ShowColumn(showSeverity)">@severity[i]</td>
                 <td style="@ShowColumn(showHost)">@host[i]</td>
@@ -76,7 +82,7 @@
     </table>
 
 <button class="btn btn-secondary" @onclick="PreviousPage" disabled="@isFirstPage">Previous</button>
-<button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
+<button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button> <br/><br/>
 
 @code {
     private string statusMessage = string.Empty;
@@ -102,6 +108,8 @@
     private bool showHost = true; 
     private bool showDescription = true;
     private bool showPort = true;
+    private List<bool> selectedRow = new List<bool>();
+    private List<string> tempEmail = new List<string>();
 
     private string searchQuery;
 
@@ -145,6 +153,8 @@
 
         for (int i = startRow; i < endRow; i++)
         {
+            selectedRow.Add(false);
+            tempEmail.Add(String.Empty);
             CVE.Add(filteredRows[i][0]?.ToString() ?? "");
             host.Add(filteredRows[i][1]?.ToString() ?? "");
             CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
@@ -213,5 +223,19 @@
         showDescription = true;
         showPort = true;
     }
-    
+
+    private void ChangeOwnership()
+    {
+        for (int i = 0; i < selectedRow.Count; i++)
+        {
+            if (selectedRow[i])
+            {
+                if (string.IsNullOrWhiteSpace(tempEmail[i]))
+                {
+                    tempEmail[i] = ownerEmail[i];
+                }
+                ownerEmail[i] = tempEmail[i];
+            }
+        }
+    }
 }
