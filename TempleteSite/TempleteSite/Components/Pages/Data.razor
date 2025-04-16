@@ -53,7 +53,7 @@
             <th style="@ShowColumn(showCVSS)">CVSS</th>
             <th style="@ShowColumn(showSubnet)">Subnet</th>
             <th style="@ShowColumn(showPort)">Port</th>
-            <th>Change Email</th>
+            <th style="@ShowColumn(selectedRow.Any(val => val))">Change Email</th>
             <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
             <th style="@ShowColumn(showSeverity)">Severity</th>
             <th style="@ShowColumn(showHost)">Host</th>
@@ -72,6 +72,7 @@
                 <th style="@ShowColumn(showPort)">@port[i]</th>
                 <th style="@ShowColumn(selectedRow[i])"><input type="text" @bind="tempEmail[index]"/>
                     <br/><button @onclick="ChangeOwnership">Change Vulnerability Ownership</button></th>
+                <th style="@ShowColumn(selectedRow.Any(val => val) && !selectedRow[i])"></th>
                 <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
                 <td style="@ShowColumn(showSeverity)">@severity[i]</td>
                 <td style="@ShowColumn(showHost)">@host[i]</td>
@@ -235,6 +236,7 @@
                     tempEmail[i] = ownerEmail[i];
                 }
                 ownerEmail[i] = tempEmail[i];
+                // Insert CRUD here
             }
         }
     }
