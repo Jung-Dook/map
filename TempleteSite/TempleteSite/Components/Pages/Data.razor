@@ -23,6 +23,7 @@
 <input type="checkbox" @bind="showCVE"/> CVE
 <input type="checkbox" @bind="showCVSS"/> CVSS
 <input type="checkbox" @bind="showSubnet"/> Subnet
+<input type="checkbox" @bind="showPort"/> Port
 <input type="checkbox" @bind="showOwnerEmail"/> Owner Email
 <input type="checkbox" @bind="showSeverity"/> Severity
 <input type="checkbox" @bind="showHost"/> Host
@@ -50,6 +51,7 @@
             <th style="@ShowColumn(showCVE)">CVE</th>
             <th style="@ShowColumn(showCVSS)">CVSS</th>
             <th style="@ShowColumn(showSubnet)">Subnet</th>
+            <th style="@ShowColumn(showPort)">Port</th>
             <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
             <th style="@ShowColumn(showSeverity)">Severity</th>
             <th style="@ShowColumn(showHost)">Host</th>
@@ -57,12 +59,13 @@
         </tr>
         </thead>
         <tbody>
-        @for (int i = 0; i < 10; i++)
+        @for (int i = 0; i < CVE.Count; i++)
         {
             <tr>
                 <td style="@ShowColumn(showCVE)">@CVE[i]</td>
                 <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
                 <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
+                <th style="@ShowColumn(showPort)">@port[i]</th>
                 <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
                 <td style="@ShowColumn(showSeverity)">@severity[i]</td>
                 <td style="@ShowColumn(showHost)">@host[i]</td>
@@ -98,6 +101,7 @@
     private bool showSeverity = true; 
     private bool showHost = true; 
     private bool showDescription = true;
+    private bool showPort = true;
 
     private string searchQuery;
 
@@ -207,6 +211,7 @@
         showSeverity = true; 
         showHost = true; 
         showDescription = true;
+        showPort = true;
     }
     
 }
