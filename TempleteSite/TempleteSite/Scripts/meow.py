@@ -17,6 +17,8 @@ cursor.execute("""
     Description TEXT,
     Severity varchar(10),
     Deadline varchar(10),
+    Resolved integer,
+    Resolved_By TEXT,
     PRIMARY KEY (Description, Host)
 );
 """)
