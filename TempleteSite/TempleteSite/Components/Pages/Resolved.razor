@@ -1,0 +1,19 @@
+﻿@page "/resolved"
+@using TemplateSite.Services
+@using TempleteSite.Services
+@inject SQLiteConnector SQLiteConnector
+@inject NavigationManager Navigation
+@inject LoggedInChecker LoggedInChecker
+
+<h3>Resolved</h3>
+
+@code {
+    protected override void OnInitialized()
+    {
+        // Redirect if the user is NOT logged in
+        if (!LoggedInChecker.GetLoggedIn())
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+    }
+}
