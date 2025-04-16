@@ -158,7 +158,9 @@ for csv in scans:
              "OwnerEmail": email_dict.get(csv[:-4]),
              "Description": row['Name'],
              "Shelved": False,
-             "Deadline": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+             "Deadline": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
+             "Resolved": 0,
+             "Resolved_By": "N/A"
          })
 conn = sqlite3.connect("vuln_data.db")
 cursor = conn.cursor()
@@ -166,8 +168,8 @@ cursor = conn.cursor()
 for vuln in formatted_vulns:
     try:
         cursor.execute('''
-            INSERT INTO Vulnerability (CVE, Host, CVSS_Score, Severity, Subnet, OwnerEmail, Description, Shelved, Deadline, Port)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO Vulnerability (CVE, Host, CVSS_Score, Severity, Subnet, OwnerEmail, Description, Shelved, Deadline, Port, Resolved, Resolved_By)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             vuln["CVE"],
             vuln["Host"],
@@ -178,7 +180,9 @@ for vuln in formatted_vulns:
             vuln["Description"],
             vuln["Shelved"],
             vuln["Deadline"],
-            vuln["Port"]
+            vuln["Port"],
+            vuln["Resolved"],
+            vuln["Resolved_By"]
         ))
     except sqlite3.IntegrityError as e:
         continue
