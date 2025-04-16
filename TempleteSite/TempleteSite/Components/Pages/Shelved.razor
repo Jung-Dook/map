@@ -34,7 +34,8 @@
 </table>
 
 
-
+<button class="btn btn-secondary" @onclick="PreviousPage" disabled="@isFirstPage">Previous</button>
+<button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
 
 @code {
     
@@ -75,11 +76,14 @@
             Navigation.NavigateTo("/", forceLoad: true);
         }
 
-        initializemaLists();
+        initializeLists();
         dataTable = SQLiteConnector.GatherData();
+        ConvertDataTableToHTML();
+        
+        
     }
 
-    private void initializemaLists()
+    private void initializeLists()
     {
         listOfLists.Add(CVE);
         listOfLists.Add(host);
@@ -128,8 +132,6 @@
     {
         for (int i = 0; i < listOfLists.Count; i++)
         {
-
-
             CVE.Clear();
             host.Clear();
             CVSS.Clear();
