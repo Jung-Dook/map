@@ -123,23 +123,24 @@
         
         isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
     }
-    
+
     private void clearLists()
     {
         for (int i = 0; i < listOfLists.Count; i++)
         {
-        
 
-        CVE.Clear();
-        host.Clear();
-        CVSS.Clear();
-        subnet.Clear();
-        port.Clear();
-        ownerEmail.Clear();
-        description.Clear();
-        severity.Clear();
+
+            CVE.Clear();
+            host.Clear();
+            CVSS.Clear();
+            subnet.Clear();
+            port.Clear();
+            ownerEmail.Clear();
+            description.Clear();
+            severity.Clear();
+        }
     }
-    
+
     private void NextPage()
     {
         if (!isLastPage)
