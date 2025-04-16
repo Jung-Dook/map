@@ -4,25 +4,70 @@
 @using TempleteSite.Services
 @inject SQLiteConnector SQLiteConnector
 @inject NavigationManager Navigation
+
 <h3>Shelved Data</h3>
 @* // I guess first thing to do is create a table, prolly smart *@
-<table class="table table-striped">
+
+<table class="shelved table">
     <thead>
-        <tr>
-            @for (int i = 0; i < dataTable.Columns.Count; i++)
+    <tr>
+        @for (int i = 0; i < dataTable.Columns.Count; i++)
+        {
+            @if (dataTable.Columns[i].ToString() != "Shelved" && dataTable.Columns[i].ToString() != "Deadline")
             {
-                @if (dataTable.Columns[i].ToString() != "Shelved" && dataTable.Columns[i].ToString() != "Deadline")
-                {
-                    <th>@dataTable.Columns[i].ToString()</th>
-                }
+                <th>@dataTable.Columns[i].ToString()</th>
+            }
+        }
+    </tr>
+    </thead>
+    <tbody>
+    @for (int i = 0; i < CVE.Count; i++)
+    {
+        <tr>
+            @for (int j = 0; j < listOfLists.Count; j++)
+            {
+                <td>@listOfLists[j][i]</td>
             }
         </tr>
-    </thead>
+    }
+    </tbody>
 </table>
 
 
+
+
 @code {
+    
+    private int currentPage = 1;
+    private const int rowsPerPage = 10;
+    private bool isFirstPage => currentPage == 1;
+    private bool isLastPage;
+    private List<string> CVE = new List<string>();
+    private List<string> host = new List<string>();
+    private List<string> CVSS = new List<string>();
+    private List<string> subnet = new List<string>();
+    private List<string> port = new List<string>();
+    private List<string> ownerEmail = new List<string>();
+    private List<string> description = new List<string>();
+    private List<string> severity = new List<string>();
     private DataTable dataTable;
+    private string selectedColumn;
+    private bool showCVE = true; 
+    private bool showCVSS = true; 
+    private bool showSubnet = true; 
+    private bool showOwnerEmail = true; 
+    private bool showSeverity = true; 
+    private bool showHost = true; 
+    private bool showDescription = true;
+    private bool showPort = true;
+    private string searchQuery;
+    private string tempQuery;
+
+    
+    private List<List<string>> listOfLists = new List<List<string>>();
+
+
+    
     protected override void OnInitialized()
     {
         if (!LoggedInChecker.GetLoggedIn())
@@ -30,7 +75,116 @@
             Navigation.NavigateTo("/", forceLoad: true);
         }
 
+        initializemaLists();
         dataTable = SQLiteConnector.GatherData();
     }
 
+    private void initializemaLists()
+    {
+        listOfLists.Add(CVE);
+        listOfLists.Add(host);
+        listOfLists.Add(CVSS);
+        listOfLists.Add(subnet);
+        listOfLists.Add(port);
+        listOfLists.Add(ownerEmail);
+        listOfLists.Add(description);
+        listOfLists.Add(severity);
+    }
+
+    
+    private void ConvertDataTableToHTML()
+    {
+        clearLists();
+        
+        string filterExpression = string.Empty;
+        if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
+        {
+            filterExpression = $"{selectedColumn} LIKE '%{searchQuery}%'";
+        }
+
+        DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
+            ? dataTable.Select()
+            : dataTable.Select(filterExpression);
+        
+        int startRow = (currentPage - 1) * rowsPerPage;
+        int endRow = Math.Min(startRow + rowsPerPage, filteredRows.Length);
+
+        for (int i = startRow; i < endRow; i++)
+        {
+            CVE.Add(filteredRows[i][0]?.ToString() ?? "");
+            host.Add(filteredRows[i][1]?.ToString() ?? "");
+            CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
+            subnet.Add(filteredRows[i][3]?.ToString() ?? "");
+            port.Add(filteredRows[i][4]?.ToString() ?? "");
+            ownerEmail.Add(filteredRows[i][5]?.ToString() ?? "");
+            description.Add(filteredRows[i][7]?.ToString() ?? "");
+            severity.Add(filteredRows[i][8]?.ToString() ?? "");
+        }
+        
+        isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
+    }
+    
+    private void clearLists()
+    {
+        for (int i = 0; i < listOfLists.Count; i++)
+        {
+        
+
+        CVE.Clear();
+        host.Clear();
+        CVSS.Clear();
+        subnet.Clear();
+        port.Clear();
+        ownerEmail.Clear();
+        description.Clear();
+        severity.Clear();
+    }
+    
+    private void NextPage()
+    {
+        if (!isLastPage)
+        {
+            currentPage++;
+            ConvertDataTableToHTML();
+        }
+    }
+    
+    
+    private void PreviousPage()
+    {
+        if (!isFirstPage)
+        {
+            currentPage--;
+            ConvertDataTableToHTML();
+        }
+    }
+    
+    
+    private void ApplySearch()
+    {
+        if (!string.IsNullOrWhiteSpace(tempQuery) && selectedColumn != "default")
+        {
+            searchQuery = tempQuery;
+        }
+        else
+        {
+            searchQuery = null;
+        }
+        currentPage = 1;
+        ConvertDataTableToHTML();
+    }
+
+    private void ShowAllColumns()
+    {
+        showCVE = true; 
+        showCVSS = true; 
+        showSubnet = true; 
+        showOwnerEmail = true; 
+        showSeverity = true; 
+        showHost = true; 
+        showDescription = true;
+        showPort = true;
+    }
+
+    
 }
