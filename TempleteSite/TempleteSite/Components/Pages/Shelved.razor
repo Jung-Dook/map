@@ -1,6 +1,36 @@
 ﻿@page "/shelved"
-<h3>Shelved</h3>
+@using System.Data
+@using TemplateSite.Services
+@using TempleteSite.Services
+@inject SQLiteConnector SQLiteConnector
+@inject NavigationManager Navigation
+<h3>Shelved Data</h3>
+@* // I guess first thing to do is create a table, prolly smart *@
+<table class="table table-striped">
+    <thead>
+        <tr>
+            @for (int i = 0; i < dataTable.Columns.Count; i++)
+            {
+                @if (dataTable.Columns[i].ToString() != "Shelved" && dataTable.Columns[i].ToString() != "Deadline")
+                {
+                    <th>@dataTable.Columns[i].ToString()</th>
+                }
+            }
+        </tr>
+    </thead>
+</table>
+
 
 @code {
-    
+    private DataTable dataTable;
+    protected override void OnInitialized()
+    {
+        if (!LoggedInChecker.GetLoggedIn())
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+
+        dataTable = SQLiteConnector.GatherData();
+    }
+
 }
