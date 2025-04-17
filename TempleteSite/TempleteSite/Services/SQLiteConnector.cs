@@ -91,11 +91,13 @@ public class SQLiteConnector
         }
         return false;
     }
+    //To shelve a vulnerability entry from the data page to the shelf pfage
     public async Task<bool> ShelveEntryAsync(string? toString, string? s, string? toString1, string? s1)
     {
         throw new NotImplementedException();
     }
 
+    //To unshelve a vulnerability entry from the shelf page back to the data page
     public async Task<bool> RestoreEntryAsync(string? toString, string? s, string? toString1, string? s1)
     {
         throw new NotImplementedException();
