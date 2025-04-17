@@ -37,7 +37,10 @@ public class SQLiteConnector
         }
         return result;
     }
-
+    private SQLiteConnection GetConnection()
+    {
+        return new SQLiteConnection(_connectionString);
+    }
     public DataTable GatherData()
     {
         DataTable result = new DataTable("Vulnerabilities");
@@ -92,14 +95,15 @@ public class SQLiteConnector
         return false;
     }
 
-    public void ShelveData(string cve, string description)
+    public void ShelveData(string host, string description)
     {
+        using var conn = GetConnection();
         try
         {
-            string query = "UPDATE Vulnerability SET Shelved = 1 WHERE CVE= '" + cve +"' AND Description= '" + description + "'";
-            _connection.Open();
-            SQLiteCommand command = new SQLiteCommand(query, _connection);
-            command.ExecuteReader();
+            conn.Open();
+            string query = "UPDATE Vulnerability SET Shelved = 1 WHERE Host= '" + host +"' AND Description= '" + description + "'";
+            SQLiteCommand command = new SQLiteCommand(query, conn);
+            command.ExecuteNonQuery();
         }
         catch (Exception ex)
         {
@@ -107,18 +111,19 @@ public class SQLiteConnector
         }
         finally
         {
-            _connection.Close();
+            conn.Close();
         }
         Console.WriteLine("Shelved to SQLite!");
     }
-    public void UnshelveData(string cve, string description)
+    public void UnshelveData(string host, string description)
     {
+        using var conn = GetConnection();
         try
         {
-            string query = "UPDATE Vulnerability SET Shelved = 0 WHERE CVE= '" + cve +"' AND Description= '" + description + "'";
-            _connection.Open();
-            SQLiteCommand command = new SQLiteCommand(query, _connection);
-            command.ExecuteReader();
+            conn.Open();
+            string query = "UPDATE Vulnerability SET Shelved = 0 WHERE Host= '" + host +"' AND Description= '" + description + "'";
+            SQLiteCommand command = new SQLiteCommand(query, conn);
+            command.ExecuteNonQuery();
         }
         catch (Exception ex)
         {
@@ -126,7 +131,7 @@ public class SQLiteConnector
         }
         finally
         {
-            _connection.Close();
+            conn.Close();
         }
         Console.WriteLine("Unshelved to SQLite!");
     }
