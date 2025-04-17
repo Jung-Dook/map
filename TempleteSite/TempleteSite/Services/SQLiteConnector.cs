@@ -91,4 +91,43 @@ public class SQLiteConnector
         }
         return false;
     }
+
+    public void ShelveData(string cve, string description)
+    {
+        try
+        {
+            string query = "UPDATE Vulnerability SET Shelved = 1 WHERE CVE= '" + cve +"' AND Description= '" + description + "'";
+            _connection.Open();
+            SQLiteCommand command = new SQLiteCommand(query, _connection);
+            command.ExecuteReader();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            _connection.Close();
+        }
+        Console.WriteLine("Shelved to SQLite!");
+    }
+    public void UnshelveData(string cve, string description)
+    {
+        try
+        {
+            string query = "UPDATE Vulnerability SET Shelved = 0 WHERE CVE= '" + cve +"' AND Description= '" + description + "'";
+            _connection.Open();
+            SQLiteCommand command = new SQLiteCommand(query, _connection);
+            command.ExecuteReader();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            _connection.Close();
+        }
+        Console.WriteLine("Unshelved to SQLite!");
+    }
 }
