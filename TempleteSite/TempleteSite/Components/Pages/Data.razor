@@ -61,6 +61,7 @@
     <tbody>
     @for (int i = 0; i < CVE.Count; i++)
     {
+        temp = i;
         <tr>
             <td style="@ShowColumn(showCVE)">@CVE[i]</td>
             <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
@@ -71,7 +72,7 @@
             <td style="@ShowColumn(showHost)">@host[i]</td>
             <td style="@ShowColumn(showDescription)">@description[i]</td>
             <td>
-                <button class="btn btn-warning" @onclick="() => ShelveEntry(i)">Shelve</button>
+                <button class="btn btn-warning" @onclick="() => ShelveEntry(temp)">Shelve</button>
             </td>
         </tr>
     }
@@ -108,6 +109,7 @@
     private string searchQuery;
     private string tempQuery;
     private List<int> rowIndices = new List<int>();
+    int temp;
 
     private string ShowColumn(bool visible) => visible ? "" : "display: none;";
 
@@ -179,7 +181,7 @@
                           row["port"].ToString(), row["subnet"].ToString());
             if (success)
             {
-                // Refresh's the data
+                // Refreshes the data
                 dataTable = SQLiteConnector.GatherData();
                 ConvertDataTableToHTML();
                 StateHasChanged();

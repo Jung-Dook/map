@@ -91,15 +91,60 @@ public class SQLiteConnector
         }
         return false;
     }
-    //To shelve a vulnerability entry from the data page to the shelf pfage
-    public async Task<bool> ShelveEntryAsync(string? toString, string? s, string? toString1, string? s1)
+    
+    //To shelve a vulnerability entry from the data page to the shelf page
+    public async Task<bool> ShelveEntryAsync(string? CVE, string? host, string? port, string? subnet)
     {
-        throw new NotImplementedException();
+        try
+        {
+            _connection.Open();
+            string updateQuery = "UPDATE Vulnerability SET Shelved = @Shelved WHERE CVE = @CVE AND Host = @Host AND Port = @Port AND Subnet = @Subnet";
+            using (var command = new SQLiteCommand(updateQuery, _connection))
+            {
+                command.Parameters.AddWithValue("@Shelved", 1);
+                int i = command.ExecuteNonQuery();
+            }
+            _connection.Close();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
+        }
+        finally
+        {
+            _connection.Close();
+            
+        }
+        return false;
     }
+    
 
     //To unshelve a vulnerability entry from the shelf page back to the data page
-    public async Task<bool> RestoreEntryAsync(string? toString, string? s, string? toString1, string? s1)
+    public async Task<bool> RestoreEntryAsync(string? CVE, string? host, string? port, string? subnet)
     {
-        throw new NotImplementedException();
+        try
+        {
+            _connection.Open();
+            string updateQuery = "UPDATE Vulnerability SET Shelved = @Shelved WHERE CVE = @CVE AND Host = @Host AND Port = @Port AND Subnet = @Subnet";
+            using (var command = new SQLiteCommand(updateQuery, _connection))
+            {
+                command.Parameters.AddWithValue("@Shelved", 1);
+                command.ExecuteNonQuery();
+            }
+            _connection.Close();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
+        }
+        finally
+        {
+            _connection.Close();
+        }
+        return false;
     }
 }
