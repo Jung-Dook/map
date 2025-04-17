@@ -91,4 +91,13 @@ public class SQLiteConnector
         }
         return false;
     }
+    public async Task<bool> ShelveEntryAsync(string? toString, string? s, string? toString1, string? s1)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<bool> RestoreEntryAsync(string? toString, string? s, string? toString1, string? s1)
+    {
+        throw new NotImplementedException();
+    }
 }

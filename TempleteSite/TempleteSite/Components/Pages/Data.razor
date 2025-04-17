@@ -31,7 +31,7 @@
 <br/>
 
 <label>Choose a column to search:</label>
-<select name="columns" id="columns" @bind=selectedColumn>  
+<select name="columns" id="columns" @bind=selectedColumn>
     <option value="default">-- No Selection --</option>
     <option value="CVE">CVE</option>
     <option value="host">Host</option>
@@ -42,38 +42,41 @@
     <option value="severity">Severity</option>
     <option value="description">Description</option>
 </select>
-<input type="text" placeholder="Search.." name = "search" @bind = "tempQuery">
-<button type="submit" @onclick= "ApplySearch">Submit</button>
+<input type="text" placeholder="Search.." name="search" @bind="tempQuery">
+<button type="submit" @onclick="ApplySearch">Submit</button>
 <h3>Brand Spankin' New Table</h3>
-    <table class="table table-striped">
-        <thead>
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th style="@ShowColumn(showCVE)">CVE</th>
+        <th style="@ShowColumn(showCVSS)">CVSS</th>
+        <th style="@ShowColumn(showSubnet)">Subnet</th>
+        <th style="@ShowColumn(showPort)">Port</th>
+        <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
+        <th style="@ShowColumn(showSeverity)">Severity</th>
+        <th style="@ShowColumn(showHost)">Host</th>
+        <th style="@ShowColumn(showDescription)">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (int i = 0; i < CVE.Count; i++)
+    {
         <tr>
-            <th style="@ShowColumn(showCVE)">CVE</th>
-            <th style="@ShowColumn(showCVSS)">CVSS</th>
-            <th style="@ShowColumn(showSubnet)">Subnet</th>
-            <th style="@ShowColumn(showPort)">Port</th>
-            <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
-            <th style="@ShowColumn(showSeverity)">Severity</th>
-            <th style="@ShowColumn(showHost)">Host</th>
-            <th style="@ShowColumn(showDescription)">Description</th>
+            <td style="@ShowColumn(showCVE)">@CVE[i]</td>
+            <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
+            <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
+            <th style="@ShowColumn(showPort)">@port[i]</th>
+            <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
+            <td style="@ShowColumn(showSeverity)">@severity[i]</td>
+            <td style="@ShowColumn(showHost)">@host[i]</td>
+            <td style="@ShowColumn(showDescription)">@description[i]</td>
+            <td>
+                <button class="btn btn-warning" @onclick="() => ShelveEntry(i)">Shelve</button>
+            </td>
         </tr>
-        </thead>
-        <tbody>
-        @for (int i = 0; i < CVE.Count; i++)
-        {
-            <tr>
-                <td style="@ShowColumn(showCVE)">@CVE[i]</td>
-                <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
-                <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
-                <th style="@ShowColumn(showPort)">@port[i]</th>
-                <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
-                <td style="@ShowColumn(showSeverity)">@severity[i]</td>
-                <td style="@ShowColumn(showHost)">@host[i]</td>
-                <td style="@ShowColumn(showDescription)">@description[i]</td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    }
+    </tbody>
+</table>
 
 <button class="btn btn-secondary" @onclick="PreviousPage" disabled="@isFirstPage">Previous</button>
 <button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
@@ -94,27 +97,27 @@
     private List<string> description = new List<string>();
     private List<string> severity = new List<string>();
     private string selectedColumn;
-    private bool showCVE = true; 
-    private bool showCVSS = true; 
-    private bool showSubnet = true; 
-    private bool showOwnerEmail = true; 
-    private bool showSeverity = true; 
-    private bool showHost = true; 
+    private bool showCVE = true;
+    private bool showCVSS = true;
+    private bool showSubnet = true;
+    private bool showOwnerEmail = true;
+    private bool showSeverity = true;
+    private bool showHost = true;
     private bool showDescription = true;
     private bool showPort = true;
-
     private string searchQuery;
-
     private string tempQuery;
+    private List<int> rowIndices = new List<int>();
 
     private string ShowColumn(bool visible) => visible ? "" : "display: none;";
-    
+
     protected override void OnInitialized()
     {
-         if (!LoggedInChecker.GetLoggedIn())
-         {
-             Navigation.NavigateTo("/", forceLoad: true);
-         }
+        if (!LoggedInChecker.GetLoggedIn())
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+
         dataTable = SQLiteConnector.GatherData();
         ConvertDataTableToHTML();
     }
@@ -129,15 +132,20 @@
     private void ConvertDataTableToHTML()
     {
         clearLists();
+        rowIndices.Clear();
         
         string filterExpression = string.Empty;
         if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
         {
-            filterExpression = $"{selectedColumn} LIKE '%{searchQuery}%'";
+            filterExpression = $"{selectedColumn} LIKE '%{searchQuery}%' AND (Shelved IS NULL OR Shelved = 0)";
+        }
+        else
+        {
+            filterExpression = "Shelved IS NULL OR Shelved = 0";
         }
 
         DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
-            ? dataTable.Select()
+            ? dataTable.Select("Shelved IS NULL OR Shelved = 0")
             : dataTable.Select(filterExpression);
         
         int startRow = (currentPage - 1) * rowsPerPage;
@@ -145,6 +153,7 @@
 
         for (int i = startRow; i < endRow; i++)
         {
+            rowIndices.Add(dataTable.Rows.IndexOf(filteredRows[i]));
             CVE.Add(filteredRows[i][0]?.ToString() ?? "");
             host.Add(filteredRows[i][1]?.ToString() ?? "");
             CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
@@ -158,6 +167,27 @@
         isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
     }
 
+    private async Task ShelveEntry(int index)
+    {
+        if (index >= 0 && index < rowIndices.Count)
+        {
+            int actualRowIndex = rowIndices[index];
+            DataRow row = dataTable.Rows[actualRowIndex];
+            
+            // Update the Shelved flag in the database
+            bool success = await SQLiteConnector.ShelveEntryAsync(row["CVE"].ToString(), row["host"].ToString(), 
+                          row["port"].ToString(), row["subnet"].ToString());
+            if (success)
+            {
+                // Refresh's the data
+                dataTable = SQLiteConnector.GatherData();
+                ConvertDataTableToHTML();
+                StateHasChanged();
+            }
+        }
+    }
+    
+    
     private void clearLists()
     {
         CVE.Clear();
@@ -198,20 +228,21 @@
         {
             searchQuery = null;
         }
+
         currentPage = 1;
         ConvertDataTableToHTML();
     }
 
     private void ShowAllColumns()
     {
-        showCVE = true; 
-        showCVSS = true; 
-        showSubnet = true; 
-        showOwnerEmail = true; 
-        showSeverity = true; 
-        showHost = true; 
+        showCVE = true;
+        showCVSS = true;
+        showSubnet = true;
+        showOwnerEmail = true;
+        showSeverity = true;
+        showHost = true;
         showDescription = true;
         showPort = true;
     }
-    
+
 }

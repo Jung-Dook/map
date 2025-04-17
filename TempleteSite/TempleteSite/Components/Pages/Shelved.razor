@@ -4,9 +4,10 @@
 @using TempleteSite.Services
 @inject SQLiteConnector SQLiteConnector
 @inject NavigationManager Navigation
+@inject LoggedInChecker LoggedInChecker
+@rendermode InteractiveServer
 
 <h3>Shelved Data</h3>
-@* // I guess first thing to do is create a table, prolly smart *@
 
 <div>
     <label>Choose column(s) to see:</label>
@@ -26,23 +27,30 @@
 <table class="shelved table">
     <thead>
     <tr>
-        @for (int i = 0; i < dataTable.Columns.Count; i++)
-        {
-            @if (dataTable.Columns[i].ToString() != "Shelved" && dataTable.Columns[i].ToString() != "Deadline")
-            {
-                <th>@dataTable.Columns[i].ToString()</th>
-            }
-        }
+        <th style="@ShowColumn(showCVE)">CVE</th>
+        <th style="@ShowColumn(showCVSS)">CVSS</th>
+        <th style="@ShowColumn(showSubnet)">Subnet</th>
+        <th style="@ShowColumn(showPort)">Port</th>
+        <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
+        <th style="@ShowColumn(showSeverity)">Severity</th>
+        <th style="@ShowColumn(showHost)">Host</th>
+        <th style="@ShowColumn(showDescription)">Description</th>
+        <th>Action</th>
     </tr>
     </thead>
     <tbody>
     @for (int i = 0; i < CVE.Count; i++)
     {
         <tr>
-            @for (int j = 0; j < listOfLists.Count; j++)
-            {
-                <td>@listOfLists[j][i]</td>
-            }
+            <td style="@ShowColumn(showCVE)">@CVE[i]</td>
+            <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
+            <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
+            <td style="@ShowColumn(showPort)">@port[i]</td>
+            <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
+            <td style="@ShowColumn(showSeverity)">@severity[i]</td>
+            <td style="@ShowColumn(showHost)">@host[i]</td>
+            <td style="@ShowColumn(showDescription)">@description[i]</td>
+            <td><button class="btn btn-success" @onclick="() => RestoreEntry(i)">Restore</button></td>
         </tr>
     }
     </tbody>
@@ -53,7 +61,6 @@
 <button class="btn btn-secondary" @onclick="NextPage" disabled="@isLastPage">Next</button>
 
 @code {
-    
     private int currentPage = 1;
     private const int rowsPerPage = 10;
     private bool isFirstPage => currentPage == 1;
@@ -78,11 +85,8 @@
     private bool showPort = true;
     private string searchQuery;
     private string tempQuery;
-
-    
-    private List<List<string>> listOfLists = new List<List<string>>();
-
-
+    private List<int> rowIndices = new List<int>();
+    private string ShowColumn(bool visible) => visible ? "" : "display: none;";
     
     protected override void OnInitialized()
     {
@@ -91,38 +95,27 @@
             Navigation.NavigateTo("/", forceLoad: true);
         }
 
-        initializeLists();
         dataTable = SQLiteConnector.GatherData();
         ConvertDataTableToHTML();
-        
-        
     }
 
-    private void initializeLists()
-    {
-        listOfLists.Add(CVE);
-        listOfLists.Add(host);
-        listOfLists.Add(CVSS);
-        listOfLists.Add(subnet);
-        listOfLists.Add(port);
-        listOfLists.Add(ownerEmail);
-        listOfLists.Add(description);
-        listOfLists.Add(severity);
-    }
-
-    
     private void ConvertDataTableToHTML()
     {
         clearLists();
+        rowIndices.Clear();
         
         string filterExpression = string.Empty;
         if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
         {
-            filterExpression = $"{selectedColumn} LIKE '%{searchQuery}%'";
+            filterExpression = $"{selectedColumn} LIKE '%{searchQuery}%' AND Shelved = 1";
+        }
+        else
+        {
+            filterExpression = "Shelved = 1";
         }
 
         DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
-            ? dataTable.Select()
+            ? dataTable.Select("Shelved = 1")
             : dataTable.Select(filterExpression);
         
         int startRow = (currentPage - 1) * rowsPerPage;
@@ -130,6 +123,7 @@
 
         for (int i = startRow; i < endRow; i++)
         {
+            rowIndices.Add(dataTable.Rows.IndexOf(filteredRows[i]));
             CVE.Add(filteredRows[i][0]?.ToString() ?? "");
             host.Add(filteredRows[i][1]?.ToString() ?? "");
             CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
@@ -143,21 +137,39 @@
         isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
     }
 
-    private void clearLists()
+    private async Task RestoreEntry(int index)
     {
-        for (int i = 0; i < listOfLists.Count; i++)
+        if (index >= 0 && index < rowIndices.Count)
         {
-            CVE.Clear();
-            host.Clear();
-            CVSS.Clear();
-            subnet.Clear();
-            port.Clear();
-            ownerEmail.Clear();
-            description.Clear();
-            severity.Clear();
+            int actualRowIndex = rowIndices[index];
+            DataRow row = dataTable.Rows[actualRowIndex];
+            
+            // Update the Shelved flag in the database
+            bool success = await SQLiteConnector.RestoreEntryAsync(row["CVE"].ToString(), row["host"].ToString(), 
+                          row["port"].ToString(), row["subnet"].ToString());
+            
+            if (success)
+            {
+                // Refresh the data
+                dataTable = SQLiteConnector.GatherData();
+                ConvertDataTableToHTML();
+                StateHasChanged();
+            }
         }
     }
-
+    
+    private void clearLists()
+    {
+        CVE.Clear();
+        host.Clear();
+        CVSS.Clear();
+        subnet.Clear();
+        port.Clear();
+        ownerEmail.Clear();
+        description.Clear();
+        severity.Clear();
+    }
+    
     private void NextPage()
     {
         if (!isLastPage)
