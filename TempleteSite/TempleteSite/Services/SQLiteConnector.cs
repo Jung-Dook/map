@@ -123,7 +123,8 @@ public class SQLiteConnector
         try
         {
             conn.Open();
-            string query = "UPDATE Vulnerability SET Shelved = 0 WHERE Host= '" + host +"' AND Description= '" + description + "'";
+            string query = "UPDATE Vulnerability SET Shelved = 0 WHERE Host= '" + host + "' AND Description= '" +
+                           description + "'";
             SQLiteCommand command = new SQLiteCommand(query, conn);
             command.ExecuteNonQuery();
         }
@@ -135,7 +136,9 @@ public class SQLiteConnector
         {
             conn.Close();
         }
+
         Console.WriteLine("Unshelved to SQLite!");
+    }
 
     public bool UpdateEmail(string email, string host, string desc)
     {
