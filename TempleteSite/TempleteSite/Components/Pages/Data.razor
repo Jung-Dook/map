@@ -237,6 +237,18 @@
                 }
                 ownerEmail[i] = tempEmail[i];
                 // Insert CRUD here
+                try
+                {
+                    if (!SQLiteConnector.updateEmail(ownerEmail[i], host[i], description[i]))
+                    {
+                        Console.WriteLine("Failed to update email");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                    throw;
+                }
             }
         }
     }
