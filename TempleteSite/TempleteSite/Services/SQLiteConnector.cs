@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 
 namespace TempleteSite.Services;
 using System;
@@ -68,30 +68,31 @@ public class SQLiteConnector
     {
         try
         {
-            string query = "SELECT Password FROM User WHERE Username= '" + username +"'";
-            _connection.Open();
-            SQLiteCommand command = new SQLiteCommand(query, _connection);
-            SQLiteDataReader _reader = command.ExecuteReader();
-            if (_reader.Read())
+            string query = "SELECT Password FROM User WHERE Username = @Username";
+
+            using (var connection = new SQLiteConnection(_connectionString))
             {
-                if (_reader["Password"].ToString().Equals(password))
+                connection.Open();
+                using (var command = new SQLiteCommand(query, connection))
                 {
-                    _connection.Close();
-                    return true;
+                    command.Parameters.AddWithValue("@Username", username);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return reader["Password"].ToString().Equals(password);
+                        }
+                    }
                 }
             }
-            Console.WriteLine("Connected to SQLite!");
-            
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
             return false;
         }
-        finally
-        {
-            _connection.Close();
-        }
+
         return false;
     }
 
@@ -115,6 +116,7 @@ public class SQLiteConnector
         }
         Console.WriteLine("Shelved to SQLite!");
     }
+
     public void UnshelveData(string host, string description)
     {
         using var conn = GetConnection();
@@ -134,5 +136,30 @@ public class SQLiteConnector
             conn.Close();
         }
         Console.WriteLine("Unshelved to SQLite!");
+
+    public bool UpdateEmail(string email, string host, string desc)
+    {
+        string query = @"
+                        Update Vulnerability
+                        Set OwnerEmail = @Email
+                        WHERE Host = @Host and Description = @Desc";
+        try
+        {
+            using (var connection = new SQLiteConnection(_connectionString)) // replace with your connection string
+            {
+                connection.Open();
+                var command = new SQLiteCommand(query, connection);
+                command.Parameters.AddWithValue("@Email", email);
+                command.Parameters.AddWithValue("@Desc", desc);
+                command.Parameters.AddWithValue("@Host", host);
+                command.ExecuteNonQuery();
+            }
+        }
+        catch (SQLiteException e)
+        {
+            Console.WriteLine(e);
+            return false;
+        }
+        return true;
     }
 }
