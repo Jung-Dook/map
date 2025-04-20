@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 
 namespace TempleteSite.Services;
 using System;
@@ -37,7 +37,10 @@ public class SQLiteConnector
         }
         return result;
     }
-
+    private SQLiteConnection GetConnection()
+    {
+        return new SQLiteConnection(_connectionString);
+    }
     public DataTable GatherData()
     {
         DataTable result = new DataTable("Vulnerabilities");
@@ -93,7 +96,48 @@ public class SQLiteConnector
         return false;
     }
 
-    public bool updateEmail(string email, string host, string desc)
+    public void ShelveData(string host, string description)
+    {
+        using var conn = GetConnection();
+        try
+        {
+            conn.Open();
+            string query = "UPDATE Vulnerability SET Shelved = 1 WHERE Host= '" + host +"' AND Description= '" + description + "'";
+            SQLiteCommand command = new SQLiteCommand(query, conn);
+            command.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            conn.Close();
+        }
+        Console.WriteLine("Shelved to SQLite!");
+    }
+
+    public void UnshelveData(string host, string description)
+    {
+        using var conn = GetConnection();
+        try
+        {
+            conn.Open();
+            string query = "UPDATE Vulnerability SET Shelved = 0 WHERE Host= '" + host +"' AND Description= '" + description + "'";
+            SQLiteCommand command = new SQLiteCommand(query, conn);
+            command.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            conn.Close();
+        }
+        Console.WriteLine("Unshelved to SQLite!");
+
+    public bool UpdateEmail(string email, string host, string desc)
     {
         string query = @"
                         Update Vulnerability
