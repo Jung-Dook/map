@@ -1,6 +1,7 @@
 ﻿@page "/data"
 @using System.Data
 @using Microsoft.AspNetCore.Mvc
+@using Microsoft.Extensions.Logging
 @using TemplateSite.Services
 @using TempleteSite.Services
 @inject SQLiteConnector SQLiteConnector
@@ -15,7 +16,10 @@
 
 <p>Placeholder for holding reports.</p>
 
-<button class="btn btn-primary" @onclick="TestConnection">Test Connection to SQLite DB</button>
+<button class="btn btn-primary" @onclick="selectedResolved">Resolved Selected</button>
+<p>@statusMessage</p>
+
+<button class="btn btn-primary" @onclick="selectedShelved">Shelve Selected</button>
 <p>@statusMessage</p>
 
 <label>Choose column(s) to see:</label>
@@ -224,6 +228,29 @@
         showDescription = true;
         showPort = true;
     }
+
+    private void selectedResolved()
+    {
+        for (int i = 0; i < selectedRow.Count; i++)
+        {
+            if (selectedRow[i])
+            {
+                //Waiting on Joe
+            }
+        }
+    }
+
+    private void selectedShelved()
+    {
+        for (int i = 0; i < selectedRow.Count; i++)
+        {
+            if (selectedRow[i])
+            {
+                SQLiteConnector.ShelveData(host[i], description[i]);
+            }
+        }
+    }
+
 
     private void ChangeOwnership()
     {
