@@ -16,7 +16,7 @@
 
 <p>Placeholder for holding reports.</p>
 
-<button class="btn btn-primary" @onclick="selectedResolved">Resolved Selected</button>
+<button class="btn btn-primary" @onclick="selectedResolved">Resolve Selected</button>
 <p>@statusMessage</p>
 
 <button class="btn btn-primary" @onclick="selectedShelved">Shelve Selected</button>
@@ -235,7 +235,7 @@
         {
             if (selectedRow[i])
             {
-                //Waiting on Joe
+                SQLiteConnector.ResolveData(host[i], description[i]);
             }
         }
     }
