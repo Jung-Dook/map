@@ -139,7 +139,32 @@ public class SQLiteConnector
 
         Console.WriteLine("Unshelved to SQLite!");
     }
-
+    
+    public bool ResolveData(string host, string desc)
+    {
+        string query = @"
+                        Update Vulnerability
+                        Set Resolved = 1
+                        WHERE Host = @Host and Description = @Desc";
+        try
+        {
+            using (var connection = new SQLiteConnection(_connectionString)) // replace with your connection string
+            {
+                connection.Open();
+                var command = new SQLiteCommand(query, connection);
+                command.Parameters.AddWithValue("@Desc", desc);
+                command.Parameters.AddWithValue("@Host", host);
+                command.ExecuteNonQuery();
+            }
+        }
+        catch (SQLiteException e)
+        {
+            Console.WriteLine(e);
+            return false;
+        }
+        return true;
+    }
+    
     public bool UpdateEmail(string email, string host, string desc)
     {
         string query = @"
