@@ -140,11 +140,11 @@ public class SQLiteConnector
         Console.WriteLine("Unshelved to SQLite!");
     }
     
-    public bool ResolveData(string host, string desc)
+    public bool ResolveData(string resolvedEmail, string host, string desc)
     {
         string query = @"
                         Update Vulnerability
-                        Set Resolved = 1
+                        Set Resolved = 1, Resolved_By = @ResolvedEmail
                         WHERE Host = @Host and Description = @Desc";
         try
         {
@@ -152,6 +152,7 @@ public class SQLiteConnector
             {
                 connection.Open();
                 var command = new SQLiteCommand(query, connection);
+                command.Parameters.AddWithValue("@ResolvedEmail", resolvedEmail);
                 command.Parameters.AddWithValue("@Desc", desc);
                 command.Parameters.AddWithValue("@Host", host);
                 command.ExecuteNonQuery();

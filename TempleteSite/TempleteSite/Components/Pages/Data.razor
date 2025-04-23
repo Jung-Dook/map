@@ -16,8 +16,16 @@
 
 <p>Placeholder for holding reports.</p>
 
-<button class="btn btn-primary" @onclick="selectedResolved">Resolve Selected</button>
+<button class="btn btn-primary" @onclick="setShowResolveConfirmation">Resolve Selected</button>
 <p>@statusMessage</p>
+
+<div style="@ShowField(showResolveConfirmation)">
+<label>Type Email to Confirm Resolve</label>
+<br/>
+<input type="text" name = "resolve-confirm" @bind = "resolvedEmail">
+<button type="submit" @onclick= "ResolveSelected">Submit</button>
+<br/><br/>
+</div>
 
 <button class="btn btn-primary" @onclick="selectedShelved">Shelve Selected</button>
 <p>@statusMessage</p>
@@ -53,15 +61,15 @@
         <thead>
         <tr>
             <th>Select Row</th>
-            <th style="@ShowColumn(showCVE)">CVE</th>
-            <th style="@ShowColumn(showCVSS)">CVSS</th>
-            <th style="@ShowColumn(showSubnet)">Subnet</th>
-            <th style="@ShowColumn(showPort)">Port</th>
-            <th style="@ShowColumn(selectedRow.Any(val => val))">Change Email</th>
-            <th style="@ShowColumn(showOwnerEmail)">Owner Email</th>
-            <th style="@ShowColumn(showSeverity)">Severity</th>
-            <th style="@ShowColumn(showHost)">Host</th>
-            <th style="@ShowColumn(showDescription)">Description</th>
+            <th style="@ShowField(showCVE)">CVE</th>
+            <th style="@ShowField(showCVSS)">CVSS</th>
+            <th style="@ShowField(showSubnet)">Subnet</th>
+            <th style="@ShowField(showPort)">Port</th>
+            <th style="@ShowField(selectedRow.Any(val => val))">Change Email</th>
+            <th style="@ShowField(showOwnerEmail)">Owner Email</th>
+            <th style="@ShowField(showSeverity)">Severity</th>
+            <th style="@ShowField(showHost)">Host</th>
+            <th style="@ShowField(showDescription)">Description</th>
         </tr>
         </thead>
         <tbody>
@@ -70,17 +78,17 @@
             int index = i;
             <tr>
                 <td><input type="checkbox" @bind="selectedRow[index]"/></td>
-                <td style="@ShowColumn(showCVE)">@CVE[i]</td>
-                <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
-                <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
-                <th style="@ShowColumn(showPort)">@port[i]</th>
-                <th style="@ShowColumn(selectedRow[i])"><input type="text" @bind="tempEmail[index]"/>
+                <td style="@ShowField(showCVE)">@CVE[i]</td>
+                <td style="@ShowField(showCVSS)">@CVSS[i]</td>
+                <td style="@ShowField(showSubnet)">@subnet[i]</td>
+                <th style="@ShowField(showPort)">@port[i]</th>
+                <th style="@ShowField(selectedRow[i])"><input type="text" @bind="tempEmail[index]"/>
                     <br/><button @onclick="ChangeOwnership">Change Vulnerability Ownership</button></th>
-                <th style="@ShowColumn(selectedRow.Any(val => val) && !selectedRow[i])"></th>
-                <td style="@ShowColumn(showOwnerEmail)">@ownerEmail[i]</td>
-                <td style="@ShowColumn(showSeverity)">@severity[i]</td>
-                <td style="@ShowColumn(showHost)">@host[i]</td>
-                <td style="@ShowColumn(showDescription)">@description[i]</td>
+                <th style="@ShowField(selectedRow.Any(val => val) && !selectedRow[i])"></th>
+                <td style="@ShowField(showOwnerEmail)">@ownerEmail[i]</td>
+                <td style="@ShowField(showSeverity)">@severity[i]</td>
+                <td style="@ShowField(showHost)">@host[i]</td>
+                <td style="@ShowField(showDescription)">@description[i]</td>
             </tr>
         }
         </tbody>
@@ -105,6 +113,7 @@
     private List<string> description = new List<string>();
     private List<string> severity = new List<string>();
     private string selectedColumn;
+    private bool showResolveConfirmation = false;
     private bool showCVE = true; 
     private bool showCVSS = true; 
     private bool showSubnet = true; 
@@ -116,11 +125,13 @@
     private List<bool> selectedRow = new List<bool>();
     private List<string> tempEmail = new List<string>();
 
+    private string resolvedEmail;
+    
     private string searchQuery;
 
     private string tempQuery;
 
-    private string ShowColumn(bool visible) => visible ? "" : "display: none;";
+    private string ShowField(bool visible) => visible ? "" : "display: none;";
     
     protected override void OnInitialized()
     {
@@ -171,6 +182,11 @@
         }
         
         isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
+    }
+
+    private void setShowResolveConfirmation()
+    {
+        showResolveConfirmation = true;
     }
 
     private void clearLists()
@@ -229,15 +245,16 @@
         showPort = true;
     }
 
-    private void selectedResolved()
+    private void ResolveSelected()
     {
         for (int i = 0; i < selectedRow.Count; i++)
         {
             if (selectedRow[i])
             {
-                SQLiteConnector.ResolveData(host[i], description[i]);
+                SQLiteConnector.ResolveData(resolvedEmail, host[i], description[i]);
             }
         }
+        showResolveConfirmation = false;
     }
 
     private void selectedShelved()
