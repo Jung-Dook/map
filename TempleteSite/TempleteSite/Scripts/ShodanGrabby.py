@@ -4,6 +4,7 @@ import sqlite3
 from datetime import datetime, timedelta
 from shodan import Shodan
 from dotenv import load_dotenv
+from sendemail import sendEmail
 
 def get_severity(severity):
     for level in severdict.keys():
@@ -103,6 +104,8 @@ for vuln in formatted_vulns:
             vuln["Resolved"],
             vuln["Resolved_By"]
         ))
+        if vuln["Severity"] == "Critical":
+            sendEmail(vuln["OwnerEmail"], vuln["Description"])
     except sqlite3.IntegrityError as e:
         continue
 
