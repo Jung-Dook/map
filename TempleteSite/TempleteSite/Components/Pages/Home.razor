@@ -12,12 +12,12 @@
 
 <PageTitle>Home</PageTitle>
 <!DOCTYPE html>
-<form runat="server">
+<form onsubmit="return false;">
     <label>Username: </label>
     <input type="text" id="usernameValue" name="usernameValue" @bind="Username"/><br>
     <br>
     <label>Password: </label>
-    <input type="text" id="passwordValue" name="passwordValue" @bind="Password"/><br>
+    <input type="password" id="passwordValue" name="passwordValue" @bind="Password"/><br>
     <button  @onclick="AuthorizeUser">Submit</button>
 </form>
 
