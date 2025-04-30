@@ -254,6 +254,7 @@
             }
         }
         showResolveConfirmation = false;
+        Navigation.NavigateTo("/data", forceLoad: true);
     }
 
     private void selectedShelved()
@@ -265,6 +266,7 @@
                 SQLiteConnector.ShelveData(host[i], description[i]);
             }
         }
+        Navigation.NavigateTo("/data", forceLoad: true);
     }
 
 
