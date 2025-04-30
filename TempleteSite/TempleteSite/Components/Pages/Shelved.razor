@@ -12,13 +12,10 @@
 
 <PageTitle>Shelved</PageTitle>
 
-<h1>Shelved</h1>
-
-<p>Placeholder for holding reports.</p>
-
-
+<h1>Shelved Vulnerabilities</h1>
 
 <button class="btn btn-primary" @onclick="UnshelvedSelected">Unshelve Selected</button>
+<br/>
 
 <label>Choose column(s) to see:</label>
 <button @onclick="@ShowAllColumns">Show All</button>
@@ -32,6 +29,7 @@
 <input type="checkbox" @bind="showDescription"/> Description
 <br/>
 
+<br/>
 <label>Choose a column to search:</label>
 <select name="columns" id="columns" @bind=selectedColumn>  
     <option value="default">-- No Selection --</option>
@@ -46,7 +44,6 @@
 </select>
 <input type="text" placeholder="Search.." name = "search" @bind = "tempQuery">
 <button type="submit" @onclick= "ApplySearch">Submit</button>
-<h3>Brand Spankin' New Table</h3>
     <table class="table table-striped">
         <thead>
         <tr>
