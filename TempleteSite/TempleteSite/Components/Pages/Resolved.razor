@@ -5,6 +5,7 @@
 @inject SQLiteConnector SQLiteConnector
 @inject NavigationManager Navigation
 @inject LoggedInChecker LoggedInChecker
+@rendermode InteractiveServer
 
 <h3>Resolved</h3>
 
@@ -50,7 +51,9 @@
         <tbody>
         @for (int i = 0; i < CVE.Count; i++)
         {
+            int index = i;
             <tr>
+                <td><input type="checkbox" @bind="selectedRow[index]"/></td>
                 <td style="@ShowColumn(showCVE)">@CVE[i]</td>
                 <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
                 <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
@@ -90,6 +93,7 @@
     private bool showHost = true; 
     private bool showDescription = true;
     private bool showPort = true;
+    private List<bool> selectedRow = new List<bool>();
 
     private string searchQuery;
 
@@ -115,7 +119,7 @@
         string filterExpression = "resolved = 1";
         if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
         {
-            filterExpression += $"{selectedColumn} LIKE '%{searchQuery}%'";
+            filterExpression += $" AND {selectedColumn} LIKE '%{searchQuery}%'";
         }
 
         DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
@@ -127,6 +131,7 @@
 
         for (int i = startRow; i < endRow; i++)
         {
+            selectedRow.Add(false);
             CVE.Add(filteredRows[i][0]?.ToString() ?? "");
             host.Add(filteredRows[i][1]?.ToString() ?? "");
             CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
