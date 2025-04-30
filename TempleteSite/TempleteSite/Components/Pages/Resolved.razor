@@ -5,8 +5,9 @@
 @inject SQLiteConnector SQLiteConnector
 @inject NavigationManager Navigation
 @inject LoggedInChecker LoggedInChecker
+@rendermode InteractiveServer
 
-<h3>Resolved</h3>
+<h1>Resolved Vulnerabilities</h1>
 
 <label>Choose column(s) to see:</label>
 <button @onclick="@ShowAllColumns">Show All</button>
@@ -18,6 +19,8 @@
 <input type="checkbox" @bind="showSeverity"/> Severity
 <input type="checkbox" @bind="showHost"/> Host
 <input type="checkbox" @bind="showDescription"/> Description
+<input type="checkbox" @bind="showResolver"/> Resolved By
+
 <br/>
 
 <label>Choose a column to search:</label>
@@ -31,12 +34,14 @@
     <option value="ownerEmail">Owner Email</option>
     <option value="severity">Severity</option>
     <option value="description">Description</option>
+    <option value="Resolved_By">Resolved By</option>
 </select>
 <input type="text" placeholder="Search.." name = "search" @bind = "tempQuery">
 <button type="submit" @onclick= "ApplySearch">Submit</button>
     <table class="table table-striped">
         <thead>
         <tr>
+            <th>Select Row</th>
             <th style="@ShowColumn(showCVE)">CVE</th>
             <th style="@ShowColumn(showCVSS)">CVSS</th>
             <th style="@ShowColumn(showSubnet)">Subnet</th>
@@ -45,12 +50,15 @@
             <th style="@ShowColumn(showSeverity)">Severity</th>
             <th style="@ShowColumn(showHost)">Host</th>
             <th style="@ShowColumn(showDescription)">Description</th>
+            <th style="@ShowColumn(showResolver)">Resolved By</th>
         </tr>
         </thead>
         <tbody>
         @for (int i = 0; i < CVE.Count; i++)
         {
+            int index = i;
             <tr>
+                <td><input type="checkbox" @bind="selectedRow[index]"/></td>
                 <td style="@ShowColumn(showCVE)">@CVE[i]</td>
                 <td style="@ShowColumn(showCVSS)">@CVSS[i]</td>
                 <td style="@ShowColumn(showSubnet)">@subnet[i]</td>
@@ -59,6 +67,7 @@
                 <td style="@ShowColumn(showSeverity)">@severity[i]</td>
                 <td style="@ShowColumn(showHost)">@host[i]</td>
                 <td style="@ShowColumn(showDescription)">@description[i]</td>
+                <td style="@ShowColumn(showResolver)">@resolver[i]</td>
             </tr>
         }
         </tbody>
@@ -81,6 +90,7 @@
     private List<string> ownerEmail = new List<string>();
     private List<string> description = new List<string>();
     private List<string> severity = new List<string>();
+    private List<string> resolver = new List<string>();
     private string selectedColumn;
     private bool showCVE = true; 
     private bool showCVSS = true; 
@@ -90,6 +100,8 @@
     private bool showHost = true; 
     private bool showDescription = true;
     private bool showPort = true;
+    private bool showResolver = true;
+    private List<bool> selectedRow = new List<bool>();
 
     private string searchQuery;
 
@@ -115,7 +127,7 @@
         string filterExpression = "resolved = 1";
         if (!string.IsNullOrWhiteSpace(searchQuery) && !string.IsNullOrWhiteSpace(selectedColumn) && selectedColumn != "default")
         {
-            filterExpression += $"{selectedColumn} LIKE '%{searchQuery}%'";
+            filterExpression += $" AND {selectedColumn} LIKE '%{searchQuery}%'";
         }
 
         DataRow[] filteredRows = string.IsNullOrEmpty(filterExpression)
@@ -127,6 +139,7 @@
 
         for (int i = startRow; i < endRow; i++)
         {
+            selectedRow.Add(false);
             CVE.Add(filteredRows[i][0]?.ToString() ?? "");
             host.Add(filteredRows[i][1]?.ToString() ?? "");
             CVSS.Add(filteredRows[i][2]?.ToString() ?? "");
@@ -135,6 +148,7 @@
             ownerEmail.Add(filteredRows[i][5]?.ToString() ?? "");
             description.Add(filteredRows[i][7]?.ToString() ?? "");
             severity.Add(filteredRows[i][8]?.ToString() ?? "");
+            resolver.Add(filteredRows[i][11]?.ToString() ?? "");
         }
         
         isLastPage = (currentPage * rowsPerPage) >= filteredRows.Length;
@@ -150,6 +164,7 @@
         ownerEmail.Clear();
         description.Clear();
         severity.Clear();
+        resolver.Clear();
     }
 
     private void NextPage()
@@ -194,5 +209,6 @@
         showHost = true; 
         showDescription = true;
         showPort = true;
+        showResolver = true;
     }
 }

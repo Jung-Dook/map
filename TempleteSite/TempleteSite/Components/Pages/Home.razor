@@ -6,11 +6,12 @@
 @inject SQLiteConnector SqLiteConnector
 @inject LoginService LoginService
 @inject LoggedInChecker LoggedInChecker
+@inject NavigationManager Navigation
 
 @rendermode InteractiveServer
 
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Log In</PageTitle>
 <!DOCTYPE html>
 <form onsubmit="return false;">
     <label>Username: </label>
@@ -35,11 +36,15 @@
         {
             Console.Write("Success");
             LoggedInChecker.SetLoggedIn();
+            Navigation.NavigateTo("/data", forceLoad: true);
         }
         else
         {
             Console.Write("Failed");
         }
+
+        Password = string.Empty;
+        Username = string.Empty;
     }
 }
 
